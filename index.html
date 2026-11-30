@@ -71,10 +71,91 @@
                rel="stylesheet"
           />
 
-          <link rel="stylesheet" href="styles.css?v=4.17" />
+          <link rel="stylesheet" href="styles.css?v=4.18" />
+          <script>
+               (function () {
+                    try {
+                         var saved = localStorage.getItem("mj-layout");
+                         if (saved === "kasavu") {
+                              location.replace("prototype/kasavu.html");
+                              return;
+                         }
+                         var isMobile = window.innerWidth <= 768;
+                         var layout = saved || (isMobile ? "story" : "album");
+                         document.documentElement.setAttribute("data-layout", layout);
+                    } catch (e) {}
+               })();
+               function setLayout(layout) {
+                    try { localStorage.setItem("mj-layout", layout); } catch (e) {}
+                    if (layout === "kasavu") {
+                         location.href = "prototype/kasavu.html";
+                         return;
+                    }
+                    if (window.applyLayoutMode) {
+                         window.applyLayoutMode(layout);
+                    } else {
+                         document.documentElement.setAttribute("data-layout", layout);
+                    }
+               }
+               function dismissMobilePill() {
+                    var pill = document.getElementById("mobile-layout-pill");
+                    if (pill) pill.classList.add("is-hidden");
+                    try { sessionStorage.setItem("mj-pill-dismissed", "1"); } catch (e) {}
+               }
+          </script>
      </head>
      <body>
           <div class="album-world">
+               <!-- Mobile Layout Switcher Pill (Try Option 2 vs Option 3) -->
+               <nav
+                    id="mobile-layout-pill"
+                    class="mobile-layout-pill"
+                    aria-label="Mobile layout preview switcher"
+               >
+                    <button
+                         type="button"
+                         class="mobile-layout-btn"
+                         data-layout-btn="editorial"
+                         onclick="setLayout('editorial')"
+                         title="Option 2: Clean Continuous Editorial Scroll"
+                    >
+                         <span>📜</span>
+                         <span>Editorial Scroll</span>
+                    </button>
+                    <button
+                         type="button"
+                         class="mobile-layout-btn"
+                         data-layout-btn="story"
+                         onclick="setLayout('story')"
+                         title="Option 3: Full-Bleed Stories"
+                    >
+                         <span>📱</span>
+                         <span>Full-Bleed Story</span>
+                    </button>
+                    <button
+                         type="button"
+                         class="mobile-layout-pill-close"
+                         onclick="dismissMobilePill()"
+                         aria-label="Dismiss view switcher"
+                         title="Dismiss switcher"
+                    >
+                         ✕
+                    </button>
+               </nav>
+
+               <!-- Option 3 Full-Bleed Story Progress Bars -->
+               <div
+                    id="mobile-story-bars"
+                    class="mobile-story-bars"
+                    aria-hidden="true"
+               >
+                    <div class="m-story-bar" data-slide="0"><span class="m-story-bar-fill"></span></div>
+                    <div class="m-story-bar" data-slide="1"><span class="m-story-bar-fill"></span></div>
+                    <div class="m-story-bar" data-slide="2"><span class="m-story-bar-fill"></span></div>
+                    <div class="m-story-bar" data-slide="3"><span class="m-story-bar-fill"></span></div>
+                    <div class="m-story-bar" data-slide="4"><span class="m-story-bar-fill"></span></div>
+                    <div class="m-story-bar" data-slide="5"><span class="m-story-bar-fill"></span></div>
+               </div>
                <!-- Ambient Drifting Jasmine Petals Layer -->
                <div id="petals-layer" aria-hidden="true"></div>
 
@@ -238,177 +319,64 @@
                               </div>
 
                               <div class="album-cover-leaf">
-                                   <article class="linen-cover">
+                                   <article class="linen-cover cover-verse-presentation">
                                         <div
                                              class="spine-crease"
                                              aria-hidden="true"
                                         ></div>
 
-                                        <div class="cover-top">
-                                             <h1 class="cover-headline">
-                                                  Our Wedding Story
-                                             </h1>
-                                        </div>
+                                        <div class="cover-card-container">
+                                             <!-- Top Header: Eyebrow, Couple Names & Lotus Ornament -->
+                                             <header class="cover-header">
+                                                  <span class="cover-eyebrow"
+                                                       >A Kerala Wedding • July 12, 2027</span
+                                                  >
+                                                  <h1 class="cover-names">
+                                                       <span>Manna</span>
+                                                       <span class="cover-names-amp">&amp;</span>
+                                                       <span>John</span>
+                                                  </h1>
+                                                  <div class="cover-header-ornament" aria-hidden="true">
+                                                       <span class="cover-ornament-line"></span>
+                                                       <span class="cover-ornament-star">✦</span>
+                                                       <span class="cover-ornament-line"></span>
+                                                  </div>
+                                             </header>
 
-                                        <div class="stamp-assembly">
-                                             <!-- Left Breeze-Swaying Botanical Sprig -->
-                                             <svg
-                                                  class="cover-sprig cover-sprig-left"
-                                                  viewBox="0 0 48 112"
-                                                  fill="none"
-                                                  aria-hidden="true"
+                                             <!-- Centerpiece Verse: Balanced Centered Love Badge with Surrounding Verses -->
+                                             <div
+                                                  class="cover-verse-stage"
+                                                  id="cover-verse-stage"
+                                                  role="region"
+                                                  aria-label="Scripture verse on love — tap to cycle"
+                                                  title="Tap to see next verse"
                                              >
-                                                  <path
-                                                       d="M40 104 C28 76, 18 46, 12 14"
-                                                       stroke="var(--ink-primary)"
-                                                       stroke-width="1.5"
-                                                       stroke-linecap="round"
-                                                  />
-                                                  <path
-                                                       d="M27 76 C18 71, 12 72, 8 76 C15 79, 22 79, 27 76 Z"
-                                                       fill="var(--kasavu-gold-tint)"
-                                                       stroke="var(--ink-primary)"
-                                                       stroke-width="1.2"
-                                                  />
-                                                  <path
-                                                       d="M21 54 C12 48, 7 50, 4 54 C11 57, 16 57, 21 54 Z"
-                                                       fill="var(--kasavu-gold-tint)"
-                                                       stroke="var(--ink-primary)"
-                                                       stroke-width="1.2"
-                                                  />
-                                                  <path
-                                                       d="M16 33 C9 28, 5 30, 3 34 C9 36, 13 36, 16 33 Z"
-                                                       fill="var(--kasavu-gold-tint)"
-                                                       stroke="var(--ink-primary)"
-                                                       stroke-width="1.2"
-                                                  />
-                                                  <circle
-                                                       cx="32"
-                                                       cy="64"
-                                                       r="3.2"
-                                                       fill="var(--ink-primary)"
-                                                       stroke="var(--kasavu-gold)"
-                                                       stroke-width="1.3"
-                                                  />
-                                                  <circle
-                                                       cx="25"
-                                                       cy="42"
-                                                       r="3"
-                                                       fill="var(--ink-primary)"
-                                                       stroke="var(--kasavu-gold)"
-                                                       stroke-width="1.3"
-                                                  />
-                                                  <circle
-                                                       cx="12"
-                                                       cy="12"
-                                                       r="3.5"
-                                                       fill="var(--kasavu-gold)"
-                                                  />
-                                             </svg>
-
-                                             <!-- Embossed Perforated Postage Stamp -->
-                                             <div class="postage-stamp">
-                                                  <span class="stamp-est"
-                                                       >EST. 2027</span
-                                                  >
-                                                  <div class="stamp-monogram">
-                                                       M<span class="amp"
-                                                            >&amp;</span
-                                                       >J
-                                                  </div>
-                                                  <div
-                                                       class="stamp-caption-row"
-                                                  >
-                                                       <span
-                                                            class="stamp-rule"
-                                                       ></span>
-                                                       <span
-                                                            >Wedding
-                                                            Invitation</span
-                                                       >
-                                                       <span
-                                                            class="stamp-rule"
-                                                       ></span>
+                                                  <div class="verse-balanced-block">
+                                                       <p class="verse-part verse-prefix" id="verse-prefix">There is no fear in</p>
+                                                       <div class="love-badge-wrap" id="verse-anchor-wrap">
+                                                            <span class="love-pill-badge" id="verse-anchor-word">love</span>
+                                                       </div>
+                                                       <p class="verse-part verse-suffix" id="verse-suffix">but perfect love drives out fear.</p>
                                                   </div>
 
-                                                  <div
-                                                       class="postmark-badge"
-                                                       aria-hidden="true"
-                                                  >
-                                                       <small>12</small>
-                                                       <strong>JULY</strong>
-                                                       <small>2027</small>
+                                                  <div class="verse-citation-wrap">
+                                                       <cite class="verse-citation" id="verse-citation">1 JOHN 4:18</cite>
+                                                       <div class="verse-accent-rule" aria-hidden="true"></div>
                                                   </div>
                                              </div>
 
-                                             <!-- Right Breeze-Swaying Botanical Sprig -->
-                                             <svg
-                                                  class="cover-sprig cover-sprig-right"
-                                                  viewBox="0 0 48 112"
-                                                  fill="none"
-                                                  aria-hidden="true"
-                                             >
-                                                  <path
-                                                       d="M8 104 C20 76, 30 46, 36 14"
-                                                       stroke="var(--ink-primary)"
-                                                       stroke-width="1.5"
-                                                       stroke-linecap="round"
-                                                  />
-                                                  <path
-                                                       d="M21 76 C30 71, 36 72, 40 76 C33 79, 26 79, 21 76 Z"
-                                                       fill="var(--kasavu-gold-tint)"
-                                                       stroke="var(--ink-primary)"
-                                                       stroke-width="1.2"
-                                                  />
-                                                  <path
-                                                       d="M27 54 C36 48, 41 50, 44 54 C37 57, 32 57, 27 54 Z"
-                                                       fill="var(--kasavu-gold-tint)"
-                                                       stroke="var(--ink-primary)"
-                                                       stroke-width="1.2"
-                                                  />
-                                                  <path
-                                                       d="M32 33 C39 28, 43 30, 45 34 C39 36, 35 36, 32 33 Z"
-                                                       fill="var(--kasavu-gold-tint)"
-                                                       stroke="var(--ink-primary)"
-                                                       stroke-width="1.2"
-                                                  />
-                                                  <circle
-                                                       cx="16"
-                                                       cy="64"
-                                                       r="3.2"
-                                                       fill="var(--ink-primary)"
-                                                       stroke="var(--kasavu-gold)"
-                                                       stroke-width="1.3"
-                                                  />
-                                                  <circle
-                                                       cx="23"
-                                                       cy="42"
-                                                       r="3"
-                                                       fill="var(--ink-primary)"
-                                                       stroke="var(--kasavu-gold)"
-                                                       stroke-width="1.3"
-                                                  />
-                                                  <circle
-                                                       cx="36"
-                                                       cy="12"
-                                                       r="3.5"
-                                                       fill="var(--kasavu-gold)"
-                                                  />
-                                             </svg>
-                                        </div>
-
-                                        <div class="cover-bottom">
-                                             <div class="cover-couple">
-                                                  Manna Ann Mariyam
-                                             </div>
-                                             <a
-                                                  href="#invitation"
-                                                  class="open-album-btn"
-                                                  >SCROLL TO OPEN ↓</a
-                                             >
-                                             <div class="cover-couple is-right">
-                                                  John K. Varkey
-                                             </div>
+                                             <!-- Bottom Footer: Venue & Action Button -->
+                                             <footer class="cover-footer">
+                                                  <div class="cover-venue">
+                                                       Kottayam, Kerala
+                                                  </div>
+                                                  <a
+                                                       href="#invitation"
+                                                       class="open-album-btn"
+                                                       aria-label="Begin wedding story"
+                                                       ><span class="btn-text-desktop">SCROLL TO OPEN ↓</span><span class="btn-text-story">TAP TO BEGIN ↓</span></a
+                                                  >
+                                             </footer>
                                         </div>
                                    </article>
                               </div>
@@ -421,7 +389,7 @@
                     <section id="invitation" class="album-chapter">
                          <article
                               id="invitation-sheet"
-                              class="editorial-sheet invitation-sheet"
+                              class="editorial-sheet invitation-sheet is-unblurred"
                          >
                               <div class="invitation-stage">
                                    <div class="invitation-content">
@@ -579,25 +547,11 @@
                                                             • Holy
                                                             Matrimony</span
                                                        >
-                                                       <span
-                                                            class="dot-sep"
-                                                            aria-hidden="true"
-                                                            >✦</span
-                                                       >
-                                                       <span
-                                                            ><strong
-                                                                 >12:30
-                                                                 PM</strong
-                                                            >
-                                                            • Reception &amp;
-                                                            Feast</span
-                                                       >
                                                   </div>
                                              </div>
 
                                              <div
                                                   class="countdown-card"
-                                                  style="margin-top: 16px"
                                              >
                                                   <span class="countdown-title"
                                                        >Countdown to the Wedding
@@ -662,31 +616,7 @@
                                         </div>
                                    </div>
 
-                                   <!-- Blurred-State Scripture Overlay -->
-                                   <div
-                                        class="scripture-veil"
-                                        role="button"
-                                        tabindex="0"
-                                        aria-label="Reveal wedding invitation"
-                                   >
-                                        <span
-                                             class="scripture-ornament"
-                                             aria-hidden="true"
-                                             >✦</span
-                                        >
-                                        <blockquote class="scripture-verse">
-                                             “And now these three remain: faith,
-                                             hope and love. But the greatest of
-                                             these is love.”
-                                        </blockquote>
-                                        <cite class="scripture-ref"
-                                             >— 1 Corinthians 13:13</cite
-                                        >
-                                        <span class="scripture-hint"
-                                             >Tap or scroll to reveal • Hold to
-                                             pause</span
-                                        >
-                                   </div>
+                                   
                               </div>
                          </article>
                     </section>
@@ -1102,7 +1032,7 @@
 
                                    <!-- Full-Card Bumble Tap Zones (Left = Prev, Right = Next) -->
                                    <button
-                                        id="story-tap-prev"
+                                        id="story-card-prev"
                                         type="button"
                                         class="bumble-tap-zone is-prev"
                                         aria-label="Previous story card"
@@ -1114,7 +1044,7 @@
                                         >
                                    </button>
                                    <button
-                                        id="story-tap-next"
+                                        id="story-card-next"
                                         type="button"
                                         class="bumble-tap-zone is-next"
                                         aria-label="Next story card"
@@ -1840,6 +1770,57 @@
                               </button>
                          </div>
 
+                         <span class="palette-section-label">Layout</span>
+                         <button
+                              type="button"
+                              class="palette-option"
+                              data-layout-opt="editorial"
+                              onclick="setLayout('editorial')"
+                         >
+                              <span class="palette-option-meta">
+                                   <span class="palette-option-name">Editorial Scroll (Option 2)</span>
+                                   <span class="palette-option-desc">Continuous mobile scroll &amp; auto-glide</span>
+                              </span>
+                              <span class="palette-option-check" aria-hidden="true">✓</span>
+                         </button>
+                         <button
+                              type="button"
+                              class="palette-option"
+                              data-layout-opt="story"
+                              onclick="setLayout('story')"
+                         >
+                              <span class="palette-option-meta">
+                                   <span class="palette-option-name">Full-Bleed Story (Option 3)</span>
+                                   <span class="palette-option-desc">Edge-to-edge screens &amp; auto-advance</span>
+                              </span>
+                              <span class="palette-option-check" aria-hidden="true">✓</span>
+                         </button>
+                         <button
+                              type="button"
+                              class="palette-option"
+                              data-layout-opt="album"
+                              onclick="setLayout('album')"
+                         >
+                              <span class="palette-option-meta">
+                                   <span class="palette-option-name">Album Deck</span>
+                                   <span class="palette-option-desc">Hardcover book &amp; card sheets (Desktop)</span>
+                              </span>
+                              <span class="palette-option-check" aria-hidden="true">✓</span>
+                         </button>
+                         <button
+                              type="button"
+                              class="palette-option"
+                              data-layout-opt="kasavu"
+                              onclick="setLayout('kasavu')"
+                         >
+                              <span class="palette-option-meta">
+                                   <span class="palette-option-name">Kasavu</span>
+                                   <span class="palette-option-desc">Unfolding cloth &amp; gold-thread scroll</span>
+                              </span>
+                              <span class="palette-option-check" aria-hidden="true">✓</span>
+                         </button>
+
+                         <div class="palette-divider" aria-hidden="true"></div>
                          <span class="palette-section-label">Playback</span>
                          <div
                               class="playback-grid"
@@ -2074,8 +2055,8 @@
                </aside>
           </div>
 
-          <script src="story-frames.js?v=4.17" defer></script>
-          <script src="app.js?v=4.17" defer></script>
+          <script src="story-frames.js?v=4.18" defer></script>
+          <script src="app.js?v=4.18" defer></script>
      </body>
 </html>
 

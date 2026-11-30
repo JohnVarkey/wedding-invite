@@ -589,8 +589,8 @@ function renderStoryPhotobook(animateText) {
      var barsEl = document.getElementById("story-bars");
      var introEl = document.getElementById("story-intro-view");
      var photoEl = document.getElementById("story-photo-view");
-     var tapPrev = document.getElementById("story-tap-prev");
-     var tapNext = document.getElementById("story-tap-next");
+     var tapPrev = document.getElementById("story-card-prev") || document.getElementById("story-tap-prev");
+     var tapNext = document.getElementById("story-card-next") || document.getElementById("story-tap-next");
      if (!barsEl || !introEl || !photoEl) return;
 
      var total = STORY_FRAMES.length;
@@ -734,8 +734,8 @@ function initStoryPhotobook() {
      if (storyFramesBound) return;
      storyFramesBound = true;
 
-     var tapPrev = document.getElementById("story-tap-prev");
-     var tapNext = document.getElementById("story-tap-next");
+     var tapPrev = document.getElementById("story-card-prev") || document.getElementById("story-tap-prev");
+     var tapNext = document.getElementById("story-card-next") || document.getElementById("story-tap-next");
      var btnFlip = document.getElementById("story-btn-flip");
      var stageEl = document.getElementById("story-bumble-stage");
 
@@ -783,6 +783,11 @@ function initStoryPhotobook() {
      }
 
      if (stageEl) {
+          stageEl.addEventListener("click", function () {
+               if (typeof syncMoviePlayback === "function") {
+                    syncMoviePlayback();
+               }
+          });
           var touchStartX = null;
           var touchStartY = null;
           stageEl.addEventListener(
@@ -1170,7 +1175,9 @@ function applyPaletteState(paletteId, persist) {
      if (dotPrimary) dotPrimary.style.background = meta.primary;
      if (dotAccent) dotAccent.style.background = meta.accent;
 
-     var options = document.querySelectorAll(".palette-option");
+     var options = document.querySelectorAll(
+          ".palette-option[data-palette-choice]",
+     );
      options.forEach(function (btn) {
           var selected =
                btn.getAttribute("data-palette-choice") ===
@@ -1264,11 +1271,11 @@ function initPaletteSwitcher() {
 }
 
 var VERSE_READ_DELAY_MS = 3600;
-var DETAILS_READ_DELAY_MS = 5200;
+var DETAILS_READ_DELAY_MS = 3800;
 var invitationTimer = null;
 var invitationTimerStartedAt = 0;
-var invitationRemainingMs = VERSE_READ_DELAY_MS;
-var invitationRevealed = false;
+var invitationRemainingMs = 0;
+var invitationRevealed = true;
 var invitationDetailsTimer = null;
 var invitationDetailsStartedAt = 0;
 var invitationDetailsRemainingMs = DETAILS_READ_DELAY_MS;
@@ -1345,18 +1352,16 @@ function resetInvitationStage() {
           clearTimeout(invitationDetailsTimer);
           invitationDetailsTimer = null;
      }
-     invitationRevealed = false;
+     invitationRevealed = true;
      invitationDetailsShown = false;
      invitationHolding = false;
-     invitationRemainingMs = VERSE_READ_DELAY_MS;
+     invitationRemainingMs = 0;
      invitationDetailsRemainingMs = DETAILS_READ_DELAY_MS;
 
      var sheet = document.getElementById("invitation-sheet");
      if (sheet) {
-          sheet.classList.remove(
-               "is-unblurred",
-               "is-details-shown",
-          );
+          sheet.classList.add("is-unblurred");
+          sheet.classList.remove("is-details-shown");
           var fullEl = sheet.querySelector(".invite-names-full");
           var shortEl = sheet.querySelector(
                ".invite-names-short",
@@ -1559,7 +1564,7 @@ function setupDeckNavigation() {
      }
 
      var MOVIE_DWELL_MS = {
-          cover: 2400,
+          cover: 8500,
           invitation: 4800,
           schedule: 4200,
           story: 4200,
@@ -1676,8 +1681,11 @@ function setupDeckNavigation() {
      }
 
      function canAdvanceFromSlide(idx) {
-          if (idx < slides.length - 1) return true;
           var slide = slides[idx];
+          if (slide && slide.id === "invitation" && !invitationDetailsShown) {
+               return true;
+          }
+          if (idx < slides.length - 1) return true;
           return !!(
                slide &&
                slide.id === "rsvp" &&
@@ -1687,6 +1695,9 @@ function setupDeckNavigation() {
 
      function canStepBackFromSlide(idx) {
           var slide = slides[idx];
+          if (slide && slide.id === "invitation" && invitationDetailsShown) {
+               return true;
+          }
           if (slide && slide.id === "rsvp" && rsvpOrigamiStarted)
                return true;
           return idx > 0;
@@ -1694,6 +1705,14 @@ function setupDeckNavigation() {
 
      function advanceFromCurrentSlide() {
           var slide = slides[activeSlideIndex];
+          // On invitation: first downward scroll/gesture morphs parents names into date & countdown
+          if (slide && slide.id === "invitation" && !invitationDetailsShown) {
+               wheelLockUntil = Date.now() + 500;
+               wheelAccum = 0;
+               showInvitationDetailsNow();
+               scheduleMovieStep();
+               return;
+          }
           if (slide && slide.id === "story" && stepStoryFrame(1)) {
                wheelLockUntil = Date.now() + 620;
                wheelAccum = 0;
@@ -1728,6 +1747,14 @@ function setupDeckNavigation() {
 
      function stepBackFromCurrentSlide() {
           var slide = slides[activeSlideIndex];
+          // On invitation: scrolling up from date & countdown morphs back to parents names
+          if (slide && slide.id === "invitation" && invitationDetailsShown) {
+               wheelLockUntil = Date.now() + 500;
+               wheelAccum = 0;
+               resetInvitationStage();
+               scheduleMovieStep();
+               return;
+          }
           if (
                slide &&
                slide.id === "story" &&
@@ -1825,8 +1852,12 @@ function setupDeckNavigation() {
                     ? 2200
                     : slide.id === "story"
                       ? storyFrameIndex === 0
-                           ? 2600
-                           : 4600
+                           ? 3200
+                           : storyFrameFlipped
+                             ? 10000
+                             : (typeof STORY_FRAMES !== "undefined" && storyFrameIndex === STORY_FRAMES.length - 1)
+                               ? 9000
+                               : 6000
                       : MOVIE_DWELL_MS[slide.id] || 3800;
 
           var atBottom =
@@ -1880,6 +1911,16 @@ function setupDeckNavigation() {
                          !isTouching &&
                          !isRsvpEditing()
                     ) {
+                          if (
+                               slide &&
+                               slide.id === "cover" &&
+                               typeof currentCoverVerseIndex !== "undefined" &&
+                               typeof COVER_LOVE_VERSES !== "undefined" &&
+                               currentCoverVerseIndex < COVER_LOVE_VERSES.length - 1
+                          ) {
+                               scheduleMovieStep();
+                               return;
+                          }
                          advanceFromCurrentSlide();
                     }
                }, dwellMs);
@@ -1905,6 +1946,9 @@ function setupDeckNavigation() {
                movieUserPaused = true;
                clearMovieTimers();
                updateMovieToggleUI();
+          }
+          if (typeof syncEditorialAutoScroll === "function") {
+               syncEditorialAutoScroll();
           }
      };
 
@@ -1954,6 +1998,9 @@ function setupDeckNavigation() {
           });
           activeSlideIndex = idx;
           updateScrollProgress(idx);
+          if (typeof updateMobileStoryBars === "function") {
+               updateMobileStoryBars(idx);
+          }
           if (slides[idx] && slides[idx].id === "schedule") {
                var sched =
                     document.getElementById("schedule-sheet");
@@ -2079,6 +2126,9 @@ function setupDeckNavigation() {
 
           activeSlideIndex = toIdx;
           updateScrollProgress(toIdx);
+          if (typeof updateMobileStoryBars === "function") {
+               updateMobileStoryBars(toIdx);
+          }
           updateMovieToggleUI();
           syncInvitationTimer();
 
@@ -2182,6 +2232,20 @@ function setupDeckNavigation() {
      function goToSlide(idx, scrollToBottom) {
           idx = Math.max(0, Math.min(slides.length - 1, idx));
           if (
+               document.documentElement.getAttribute("data-layout") ===
+               "editorial"
+          ) {
+               var targetSlide = slides[idx];
+               if (targetSlide) {
+                    targetSlide.scrollIntoView({
+                         behavior: "smooth",
+                         block: "start",
+                    });
+                    activeSlideIndex = idx;
+               }
+               return;
+          }
+          if (
                idx === activeSlideIndex ||
                isTransitioning ||
                isAlbumOpening
@@ -2189,30 +2253,6 @@ function setupDeckNavigation() {
                return;
 
           var currentSlide = slides[activeSlideIndex];
-          if (
-               currentSlide &&
-               currentSlide.id === "invitation" &&
-               idx > activeSlideIndex
-          ) {
-               if (!invitationRevealed) {
-                    wheelLockUntil = Date.now() + 900;
-                    wheelAccum = 0;
-                    clearMovieTimers();
-                    setSlideMotionBusy(false);
-                    revealInvitationNow();
-                    scheduleMovieStep();
-                    return;
-               }
-               if (!invitationDetailsShown) {
-                    wheelLockUntil = Date.now() + 950;
-                    wheelAccum = 0;
-                    clearMovieTimers();
-                    setSlideMotionBusy(false);
-                    showInvitationDetailsNow();
-                    scheduleMovieStep();
-                    return;
-               }
-          }
 
           if (
                activeSlideIndex === 0 &&
@@ -2230,6 +2270,9 @@ function setupDeckNavigation() {
                rsvpJustSubmitted = false;
                movieFormPaused = false;
                movieFormManualOverride = false;
+               if (typeof resetCoverVerseSequence === "function") {
+                    resetCoverVerseSequence();
+               }
                resetInvitationStage();
                closeAlbumCover(0);
                transitionBetweenSlides(
@@ -2251,6 +2294,10 @@ function setupDeckNavigation() {
           "wheel",
           function (event) {
                if (event.ctrlKey || event.metaKey) return;
+               if (document.documentElement.getAttribute("data-layout") === "editorial") {
+                    applyPetalScrollImpulse(event.deltaY);
+                    return;
+               }
 
                var switcher =
                     document.getElementById("palette-switcher");
@@ -2279,19 +2326,25 @@ function setupDeckNavigation() {
                var isTall = isSlideTall(slide);
 
                if (isTall) {
-                    var atBottom = isSlideAtBottom(slide, 4);
-                    var atTop = isSlideAtTop(slide, 4);
-                    if (
-                         (event.deltaY > 0 && !atBottom) ||
-                         (event.deltaY < 0 && !atTop)
-                    ) {
-                         internalScrollLockUntil =
-                              Date.now() + 420;
+                    var atBottom = isSlideAtBottom(slide, 8);
+                    var atTop = isSlideAtTop(slide, 8);
+                    // Internal card scroll within boundaries
+                    if (event.deltaY > 0 && !atBottom) {
+                         internalScrollLockUntil = Date.now() + 100;
                          wheelAccum = 0;
                          scheduleMovieStep();
                          return;
                     }
-                    if (Date.now() < internalScrollLockUntil) {
+                    if (event.deltaY < 0 && !atTop) {
+                         internalScrollLockUntil = Date.now() + 100;
+                         wheelAccum = 0;
+                         scheduleMovieStep();
+                         return;
+                    }
+                    // At boundary: release internal scroll lock immediately for natural transition
+                    if ((event.deltaY > 0 && atBottom) || (event.deltaY < 0 && atTop)) {
+                         internalScrollLockUntil = 0;
+                    } else if (Date.now() < internalScrollLockUntil) {
                          event.preventDefault();
                          wheelAccum = 0;
                          scheduleMovieStep();
@@ -2306,17 +2359,20 @@ function setupDeckNavigation() {
                     clearTimeout(wheelResetTimer);
                wheelResetTimer = setTimeout(function () {
                     wheelAccum = 0;
-               }, 150);
+               }, 140);
 
+               // Responsive threshold (55): single mouse tick or natural trackpad flick triggers advance
                if (
-                    wheelAccum >= 48 &&
+                    wheelAccum >= 55 &&
                     canAdvanceFromSlide(activeSlideIndex)
                ) {
+                    wheelAccum = 0;
                     advanceFromCurrentSlide();
                } else if (
-                    wheelAccum <= -48 &&
+                    wheelAccum <= -55 &&
                     canStepBackFromSlide(activeSlideIndex)
                ) {
+                    wheelAccum = 0;
                     stepBackFromCurrentSlide();
                } else {
                     scheduleMovieStep();
@@ -2328,6 +2384,9 @@ function setupDeckNavigation() {
      window.addEventListener(
           "touchstart",
           function (event) {
+               if (document.documentElement.getAttribute("data-layout") === "editorial") {
+                    return;
+               }
                if (
                     event.touches.length !== 1 ||
                     isAlbumOpening ||
@@ -2357,6 +2416,9 @@ function setupDeckNavigation() {
      window.addEventListener(
           "touchmove",
           function (event) {
+               if (document.documentElement.getAttribute("data-layout") === "editorial") {
+                    return;
+               }
                if (!isTouching || event.touches.length !== 1)
                     return;
                var switcher =
@@ -2398,6 +2460,9 @@ function setupDeckNavigation() {
      window.addEventListener(
           "touchend",
           function (event) {
+               if (document.documentElement.getAttribute("data-layout") === "editorial") {
+                    return;
+               }
                isTouching = false;
                if (isAlbumOpening || isTransitioning) return;
                if (!event.changedTouches.length) {
@@ -2449,18 +2514,19 @@ function setupDeckNavigation() {
                     );
                     var endAtBottom = isSlideAtBottom(slide, 14);
                     var endAtTop = isSlideAtTop(slide, 14);
+                    // At bottom swiping upward advances; at top swiping downward steps back
                     if (
                          (touchStartAtBottom || endAtBottom) &&
-                         scrollMoved < 20 &&
-                         delta > 36 &&
+                         (scrollMoved < 24 || (touchStartAtBottom && delta > 28)) &&
+                         delta > 32 &&
                          canAdvanceFromSlide(touchStartIdx)
                     ) {
                          advanceFromCurrentSlide();
                          return;
                     } else if (
                          (touchStartAtTop || endAtTop) &&
-                         scrollMoved < 20 &&
-                         delta < -36 &&
+                         (scrollMoved < 24 || (touchStartAtTop && delta < -28)) &&
+                         delta < -32 &&
                          canStepBackFromSlide(touchStartIdx)
                     ) {
                          stepBackFromCurrentSlide();
@@ -2634,6 +2700,38 @@ function setupDeckNavigation() {
           "visibilitychange",
           scheduleMovieStep,
      );
+
+     // Global reset of autoscroll timer on ANY manual click, touch, or scroll
+     function handleManualInteractionReset(event) {
+          var target = event && event.target;
+          if (target) {
+               var movieBtn = document.getElementById("movie-toggle-btn");
+               if (movieBtn && (movieBtn === target || movieBtn.contains(target))) {
+                    return;
+               }
+          }
+          if (typeof scheduleMovieStep === "function") {
+               scheduleMovieStep();
+          }
+          if (
+               typeof scheduleEditorialAutoScroll === "function" &&
+               document.documentElement.getAttribute("data-layout") === "editorial"
+          ) {
+               scheduleEditorialAutoScroll();
+          }
+     }
+
+     window.addEventListener("click", handleManualInteractionReset, { passive: true });
+     window.addEventListener("pointerdown", handleManualInteractionReset, { passive: true });
+     window.addEventListener("scroll", handleManualInteractionReset, { passive: true });
+     window.addEventListener("touchmove", handleManualInteractionReset, { passive: true });
+
+     window.deckNav = {
+          goToSlide: goToSlide,
+          advance: advanceFromCurrentSlide,
+          prev: stepBackFromCurrentSlide,
+          schedule: scheduleMovieStep
+     };
 
      activateImmediate(0);
 }
@@ -3440,8 +3538,401 @@ function setupGlassGlint() {
      );
 }
 
+
+/* ==========================================================================
+   RESPONSIVE LAYOUT ENGINE: OPTION 2 (EDITORIAL) & OPTION 3 (STORY)
+   ========================================================================== */
+var editorialScrollObserver = null;
+var editorialAutoScrollTimer = null;
+var editorialUserInteracting = false;
+var editorialUserInteractTimeout = null;
+
+function updateMobileStoryBars(activeIdx) {
+     var bars = document.querySelectorAll(".m-story-bar");
+     bars.forEach(function (bar, i) {
+          var fill = bar.querySelector(".m-story-bar-fill");
+          if (i < activeIdx) {
+               bar.classList.add("is-seen");
+               if (fill) fill.style.width = "100%";
+          } else if (i === activeIdx) {
+               bar.classList.remove("is-seen");
+               if (fill) fill.style.width = "100%";
+          } else {
+               bar.classList.remove("is-seen");
+               if (fill) fill.style.width = "0%";
+          }
+     });
+}
+
+function applyLayoutMode(layout, isInitial) {
+     if (!layout) layout = "editorial";
+     document.documentElement.setAttribute("data-layout", layout);
+     try {
+          localStorage.setItem("mj-layout", layout);
+     } catch (e) {}
+
+     // Update layout options in settings menu
+     var optButtons = document.querySelectorAll(
+          ".palette-option[data-layout-opt]",
+     );
+     optButtons.forEach(function (btn) {
+          var isMatch = btn.getAttribute("data-layout-opt") === layout;
+          btn.classList.toggle("is-selected", isMatch);
+          if (isMatch) btn.setAttribute("aria-current", "true");
+          else btn.removeAttribute("aria-current");
+     });
+
+     // Update mobile pill buttons
+     var pillButtons = document.querySelectorAll(
+          ".mobile-layout-btn[data-layout-btn]",
+     );
+     pillButtons.forEach(function (btn) {
+          btn.classList.toggle(
+               "is-active",
+               btn.getAttribute("data-layout-btn") === layout,
+          );
+     });
+
+     if (layout === "editorial") {
+          setupEditorialMode();
+     } else {
+          teardownEditorialMode();
+          if (window.deckNav && window.deckNav.goToSlide) {
+               window.deckNav.goToSlide(activeSlideIndex || 0, false);
+          }
+     }
+}
+window.applyLayoutMode = applyLayoutMode;
+
+function setupEditorialMode() {
+     var slides = Array.prototype.slice.call(
+          document.querySelectorAll(".album-chapter"),
+     );
+     slides.forEach(function (s) {
+          s.classList.add("is-active", "is-shown");
+          s.classList.remove("is-leaving");
+     });
+
+     // Intersection Observer to trigger reveals smoothly as user scrolls
+     if (!editorialScrollObserver && "IntersectionObserver" in window) {
+          editorialScrollObserver = new IntersectionObserver(
+               function (entries) {
+                    entries.forEach(function (entry) {
+                         if (
+                              entry.isIntersecting &&
+                              entry.intersectionRatio >= 0.2
+                         ) {
+                              var target = entry.target;
+                              var idx = slides.indexOf(target);
+                              if (idx !== -1) {
+                                   activeSlideIndex = idx;
+                              }
+                              if (target.id === "invitation") {
+                                   if (
+                                        typeof revealInvitationNow === "function"
+                                   )
+                                        revealInvitationNow();
+                                   if (
+                                        typeof showInvitationDetailsNow ===
+                                        "function"
+                                   )
+                                        showInvitationDetailsNow();
+                              }
+                              if (target.id === "schedule") {
+                                   var sched = document.getElementById(
+                                        "schedule-sheet",
+                                   );
+                                   if (sched)
+                                        sched.classList.add(
+                                             "is-timeline-active",
+                                        );
+                              }
+                              if (target.id === "story") {
+                                   if (
+                                        typeof enterStoryChapter === "function"
+                                   )
+                                        enterStoryChapter(false);
+                              }
+                         }
+                    });
+               },
+               { threshold: [0.18, 0.45] },
+          );
+
+          slides.forEach(function (s) {
+               editorialScrollObserver.observe(s);
+          });
+     }
+
+     window.removeEventListener("scroll", handleEditorialScroll);
+     window.addEventListener("scroll", handleEditorialScroll, {
+          passive: true,
+     });
+
+     window.removeEventListener("touchstart", handleEditorialTouchStart);
+     window.addEventListener("touchstart", handleEditorialTouchStart, {
+          passive: true,
+     });
+     window.removeEventListener("touchend", handleEditorialTouchEnd);
+     window.addEventListener("touchend", handleEditorialTouchEnd, {
+          passive: true,
+     });
+
+     scheduleEditorialAutoScroll();
+}
+
+function teardownEditorialMode() {
+     if (editorialAutoScrollTimer) {
+          clearTimeout(editorialAutoScrollTimer);
+          editorialAutoScrollTimer = null;
+     }
+     window.removeEventListener("scroll", handleEditorialScroll);
+     window.removeEventListener("touchstart", handleEditorialTouchStart);
+     window.removeEventListener("touchend", handleEditorialTouchEnd);
+}
+
+function handleEditorialTouchStart() {
+     if (document.documentElement.getAttribute("data-layout") !== "editorial")
+          return;
+     editorialUserInteracting = true;
+     clearTimeout(editorialUserInteractTimeout);
+}
+
+function handleEditorialTouchEnd() {
+     if (document.documentElement.getAttribute("data-layout") !== "editorial")
+          return;
+     clearTimeout(editorialUserInteractTimeout);
+     editorialUserInteractTimeout = setTimeout(function () {
+          editorialUserInteracting = false;
+          scheduleEditorialAutoScroll();
+     }, 3800);
+}
+
+function handleEditorialScroll() {
+     if (document.documentElement.getAttribute("data-layout") !== "editorial")
+          return;
+
+     var maxScroll =
+          document.documentElement.scrollHeight - window.innerHeight;
+     if (maxScroll > 0) {
+          var ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+          var seg = 1 / 3;
+          var rightPct = Math.min(100, Math.max(0, (ratio / seg) * 100));
+          var bottomPct = Math.min(
+               100,
+               Math.max(0, ((ratio - seg) / seg) * 100),
+          );
+          var leftPct = Math.min(
+               100,
+               Math.max(0, ((ratio - seg * 2) / seg) * 100),
+          );
+
+          var elTop = document.getElementById("edge-top");
+          var elRight = document.getElementById("edge-right");
+          var elBottom = document.getElementById("edge-bottom");
+          var elLeft = document.getElementById("edge-left");
+          var frame = document.getElementById("page-progress-frame");
+
+          if (elTop) elTop.style.width = "100%";
+          if (elRight) elRight.style.height = rightPct.toFixed(2) + "%";
+          if (elBottom) elBottom.style.width = bottomPct.toFixed(2) + "%";
+          if (elLeft) elLeft.style.height = leftPct.toFixed(2) + "%";
+          if (frame) frame.classList.toggle("is-complete", ratio >= 0.99);
+     }
+
+     editorialUserInteracting = true;
+     clearTimeout(editorialUserInteractTimeout);
+     editorialUserInteractTimeout = setTimeout(function () {
+          editorialUserInteracting = false;
+          scheduleEditorialAutoScroll();
+     }, 3500);
+}
+
+function scheduleEditorialAutoScroll() {
+     if (editorialAutoScrollTimer) {
+          clearTimeout(editorialAutoScrollTimer);
+          editorialAutoScrollTimer = null;
+     }
+     if (document.documentElement.getAttribute("data-layout") !== "editorial")
+          return;
+
+     var movieBtn = document.getElementById("movie-toggle-btn");
+     var isPaused = movieBtn && !movieBtn.classList.contains("is-active");
+     if (isPaused || editorialUserInteracting || document.hidden) return;
+
+     var slides = Array.prototype.slice.call(
+          document.querySelectorAll(".album-chapter"),
+     );
+     editorialAutoScrollTimer = setTimeout(function () {
+          editorialAutoScrollTimer = null;
+          if (
+               editorialUserInteracting ||
+               document.hidden ||
+               document.documentElement.getAttribute("data-layout") !==
+                    "editorial"
+          )
+               return;
+
+          var nextIdx = activeSlideIndex + 1;
+          if (nextIdx < slides.length) {
+               var target = slides[nextIdx];
+               if (target) {
+                    target.scrollIntoView({
+                         behavior: "smooth",
+                         block: "start",
+                    });
+                    activeSlideIndex = nextIdx;
+               }
+               scheduleEditorialAutoScroll();
+          } else {
+               var repBtn = document.getElementById("repeat-toggle-btn");
+               var isRepeat =
+                    repBtn && repBtn.classList.contains("is-active");
+               if (isRepeat) {
+                    setTimeout(function () {
+                         window.scrollTo({ top: 0, behavior: "smooth" });
+                         activeSlideIndex = 0;
+                         scheduleEditorialAutoScroll();
+                    }, 4000);
+               }
+          }
+     }, 4200);
+}
+
+function syncEditorialAutoScroll() {
+     if (document.documentElement.getAttribute("data-layout") === "editorial") {
+          scheduleEditorialAutoScroll();
+     }
+}
+
+function initLayoutSystem() {
+     var saved = null;
+     try {
+          saved = localStorage.getItem("mj-layout");
+     } catch (e) {}
+
+     var isMobile = window.innerWidth <= 768;
+     var currentLayout = saved || (isMobile ? "story" : "album");
+     applyLayoutMode(currentLayout, true);
+
+     // Pure vertical flow: side tap zones removed in favor of natural vertical scroll & downward advance buttons
+     // Hide pill if dismissed previously in session
+     try {
+          if (sessionStorage.getItem("mj-pill-dismissed") === "1") {
+               var pill = document.getElementById("mobile-layout-pill");
+               if (pill) pill.classList.add("is-hidden");
+          }
+     } catch (e) {}
+}
+
+
+/* ==========================================================================
+   COVER LOVE VERSES ENGINE — SMOOTH PROGRESSION (LANDS ON 1 CORINTHIANS 13:13)
+   ========================================================================== */
+var COVER_LOVE_VERSES = [
+     {
+          prefix: "There is no fear in",
+          suffix: "but perfect love drives out fear.",
+          citation: "1 JOHN 4:18",
+     },
+     {
+          prefix: "Many waters cannot quench",
+          suffix: "neither can floods drown it.",
+          citation: "SONG OF SOLOMON 8:7",
+     },
+     {
+          prefix: "And over all these virtues put on",
+          suffix: "which binds them all together in perfect harmony.",
+          citation: "COLOSSIANS 3:14",
+     },
+     {
+          prefix: "And now these three remain: faith, hope and",
+          suffix: "but the greatest of these is love.",
+          citation: "1 CORINTHIANS 13:13",
+     },
+];
+
+var currentCoverVerseIndex = 0;
+var coverVerseTimer = null;
+var coverVerseTransitioning = false;
+
+function transitionToVerse(targetIdx) {
+     if (coverVerseTransitioning) return;
+     var stage = document.getElementById("cover-verse-stage");
+     var prefixEl = document.getElementById("verse-prefix");
+     var suffixEl = document.getElementById("verse-suffix");
+     var anchorEl = document.getElementById("verse-anchor-word");
+     var citationEl = document.getElementById("verse-citation");
+     if (!stage || !prefixEl || !suffixEl || !anchorEl || !citationEl) return;
+
+     coverVerseTransitioning = true;
+     stage.classList.add("is-morphing");
+
+     setTimeout(function () {
+          currentCoverVerseIndex = targetIdx;
+          var verse = COVER_LOVE_VERSES[currentCoverVerseIndex];
+          prefixEl.textContent = verse.prefix;
+          suffixEl.textContent = verse.suffix;
+          citationEl.textContent = verse.citation;
+
+          stage.classList.remove("is-morphing");
+          anchorEl.classList.add("is-pulsing");
+
+          setTimeout(function () {
+               anchorEl.classList.remove("is-pulsing");
+               coverVerseTransitioning = false;
+               scheduleNextCoverVerse();
+          }, 320);
+     }, 180);
+}
+
+function scheduleNextCoverVerse() {
+     if (coverVerseTimer) {
+          clearTimeout(coverVerseTimer);
+          coverVerseTimer = null;
+     }
+     // Once we arrive at the final verse (1 Corinthians 13:13), stop and stay permanently!
+     if (currentCoverVerseIndex >= COVER_LOVE_VERSES.length - 1) {
+          return;
+     }
+     coverVerseTimer = setTimeout(function () {
+          coverVerseTimer = null;
+          transitionToVerse(currentCoverVerseIndex + 1);
+     }, 1250);
+}
+function resetCoverVerseSequence() {
+     if (coverVerseTimer) {
+          clearTimeout(coverVerseTimer);
+          coverVerseTimer = null;
+     }
+     currentCoverVerseIndex = 0;
+     var verse = COVER_LOVE_VERSES[0];
+     var prefixEl = document.getElementById("verse-prefix");
+     var suffixEl = document.getElementById("verse-suffix");
+     var citationEl = document.getElementById("verse-citation");
+     if (prefixEl) prefixEl.textContent = verse.prefix;
+     if (suffixEl) suffixEl.textContent = verse.suffix;
+     if (citationEl) citationEl.textContent = verse.citation;
+     scheduleNextCoverVerse();
+}
+
+function initCoverVerseAnimation() {
+     var stage = document.getElementById("cover-verse-stage");
+     if (!stage) return;
+
+     stage.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var nextIdx = (currentCoverVerseIndex + 1) % COVER_LOVE_VERSES.length;
+          transitionToVerse(nextIdx);
+     });
+
+     scheduleNextCoverVerse();
+}
+
 window.addEventListener("DOMContentLoaded", function () {
      initPaletteSwitcher();
+     initCoverVerseAnimation();
+     initLayoutSystem();
      createPetals();
      initAmbientOrigamiBirds();
      setupGlassGlint();
