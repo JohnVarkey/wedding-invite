@@ -1947,9 +1947,6 @@ function setupDeckNavigation() {
                clearMovieTimers();
                updateMovieToggleUI();
           }
-          if (typeof syncEditorialAutoScroll === "function") {
-               syncEditorialAutoScroll();
-          }
      };
 
      toggleMovieRepeat = function () {
@@ -2232,20 +2229,6 @@ function setupDeckNavigation() {
      function goToSlide(idx, scrollToBottom) {
           idx = Math.max(0, Math.min(slides.length - 1, idx));
           if (
-               document.documentElement.getAttribute("data-layout") ===
-               "editorial"
-          ) {
-               var targetSlide = slides[idx];
-               if (targetSlide) {
-                    targetSlide.scrollIntoView({
-                         behavior: "smooth",
-                         block: "start",
-                    });
-                    activeSlideIndex = idx;
-               }
-               return;
-          }
-          if (
                idx === activeSlideIndex ||
                isTransitioning ||
                isAlbumOpening
@@ -2294,10 +2277,6 @@ function setupDeckNavigation() {
           "wheel",
           function (event) {
                if (event.ctrlKey || event.metaKey) return;
-               if (document.documentElement.getAttribute("data-layout") === "editorial") {
-                    applyPetalScrollImpulse(event.deltaY);
-                    return;
-               }
 
                var switcher =
                     document.getElementById("palette-switcher");
@@ -2384,9 +2363,6 @@ function setupDeckNavigation() {
      window.addEventListener(
           "touchstart",
           function (event) {
-               if (document.documentElement.getAttribute("data-layout") === "editorial") {
-                    return;
-               }
                if (
                     event.touches.length !== 1 ||
                     isAlbumOpening ||
@@ -2416,9 +2392,6 @@ function setupDeckNavigation() {
      window.addEventListener(
           "touchmove",
           function (event) {
-               if (document.documentElement.getAttribute("data-layout") === "editorial") {
-                    return;
-               }
                if (!isTouching || event.touches.length !== 1)
                     return;
                var switcher =
@@ -2460,9 +2433,6 @@ function setupDeckNavigation() {
      window.addEventListener(
           "touchend",
           function (event) {
-               if (document.documentElement.getAttribute("data-layout") === "editorial") {
-                    return;
-               }
                isTouching = false;
                if (isAlbumOpening || isTransitioning) return;
                if (!event.changedTouches.length) {
@@ -2712,12 +2682,6 @@ function setupDeckNavigation() {
           }
           if (typeof scheduleMovieStep === "function") {
                scheduleMovieStep();
-          }
-          if (
-               typeof scheduleEditorialAutoScroll === "function" &&
-               document.documentElement.getAttribute("data-layout") === "editorial"
-          ) {
-               scheduleEditorialAutoScroll();
           }
      }
 
@@ -3540,12 +3504,12 @@ function setupGlassGlint() {
 
 
 /* ==========================================================================
-   RESPONSIVE LAYOUT ENGINE: OPTION 2 (EDITORIAL) & OPTION 3 (STORY)
+   RESPONSIVE LAYOUT ENGINE: ALBUM DECK (DESKTOP) & FULL-BLEED STORY (MOBILE)
    ========================================================================== */
-var editorialScrollObserver = null;
-var editorialAutoScrollTimer = null;
-var editorialUserInteracting = false;
-var editorialUserInteractTimeout = null;
+function setLayout(layout) {
+     applyLayoutMode(layout, false);
+}
+window.setLayout = setLayout;
 
 function updateMobileStoryBars(activeIdx) {
      var bars = document.querySelectorAll(".m-story-bar");
@@ -3565,7 +3529,10 @@ function updateMobileStoryBars(activeIdx) {
 }
 
 function applyLayoutMode(layout, isInitial) {
-     if (!layout) layout = "editorial";
+     var isMobile = window.innerWidth <= 768;
+     if (!layout || layout === "editorial" || layout === "kasavu") {
+          layout = isMobile ? "story" : "album";
+     }
      document.documentElement.setAttribute("data-layout", layout);
      try {
           localStorage.setItem("mj-layout", layout);
@@ -3582,228 +3549,11 @@ function applyLayoutMode(layout, isInitial) {
           else btn.removeAttribute("aria-current");
      });
 
-     // Update mobile pill buttons
-     var pillButtons = document.querySelectorAll(
-          ".mobile-layout-btn[data-layout-btn]",
-     );
-     pillButtons.forEach(function (btn) {
-          btn.classList.toggle(
-               "is-active",
-               btn.getAttribute("data-layout-btn") === layout,
-          );
-     });
-
-     if (layout === "editorial") {
-          setupEditorialMode();
-     } else {
-          teardownEditorialMode();
-          if (window.deckNav && window.deckNav.goToSlide) {
-               window.deckNav.goToSlide(activeSlideIndex || 0, false);
-          }
+     if (window.deckNav && window.deckNav.goToSlide) {
+          window.deckNav.goToSlide(activeSlideIndex || 0, false);
      }
 }
 window.applyLayoutMode = applyLayoutMode;
-
-function setupEditorialMode() {
-     var slides = Array.prototype.slice.call(
-          document.querySelectorAll(".album-chapter"),
-     );
-     slides.forEach(function (s) {
-          s.classList.add("is-active", "is-shown");
-          s.classList.remove("is-leaving");
-     });
-
-     // Intersection Observer to trigger reveals smoothly as user scrolls
-     if (!editorialScrollObserver && "IntersectionObserver" in window) {
-          editorialScrollObserver = new IntersectionObserver(
-               function (entries) {
-                    entries.forEach(function (entry) {
-                         if (
-                              entry.isIntersecting &&
-                              entry.intersectionRatio >= 0.2
-                         ) {
-                              var target = entry.target;
-                              var idx = slides.indexOf(target);
-                              if (idx !== -1) {
-                                   activeSlideIndex = idx;
-                              }
-                              if (target.id === "invitation") {
-                                   if (
-                                        typeof revealInvitationNow === "function"
-                                   )
-                                        revealInvitationNow();
-                                   if (
-                                        typeof showInvitationDetailsNow ===
-                                        "function"
-                                   )
-                                        showInvitationDetailsNow();
-                              }
-                              if (target.id === "schedule") {
-                                   var sched = document.getElementById(
-                                        "schedule-sheet",
-                                   );
-                                   if (sched)
-                                        sched.classList.add(
-                                             "is-timeline-active",
-                                        );
-                              }
-                              if (target.id === "story") {
-                                   if (
-                                        typeof enterStoryChapter === "function"
-                                   )
-                                        enterStoryChapter(false);
-                              }
-                         }
-                    });
-               },
-               { threshold: [0.18, 0.45] },
-          );
-
-          slides.forEach(function (s) {
-               editorialScrollObserver.observe(s);
-          });
-     }
-
-     window.removeEventListener("scroll", handleEditorialScroll);
-     window.addEventListener("scroll", handleEditorialScroll, {
-          passive: true,
-     });
-
-     window.removeEventListener("touchstart", handleEditorialTouchStart);
-     window.addEventListener("touchstart", handleEditorialTouchStart, {
-          passive: true,
-     });
-     window.removeEventListener("touchend", handleEditorialTouchEnd);
-     window.addEventListener("touchend", handleEditorialTouchEnd, {
-          passive: true,
-     });
-
-     scheduleEditorialAutoScroll();
-}
-
-function teardownEditorialMode() {
-     if (editorialAutoScrollTimer) {
-          clearTimeout(editorialAutoScrollTimer);
-          editorialAutoScrollTimer = null;
-     }
-     window.removeEventListener("scroll", handleEditorialScroll);
-     window.removeEventListener("touchstart", handleEditorialTouchStart);
-     window.removeEventListener("touchend", handleEditorialTouchEnd);
-}
-
-function handleEditorialTouchStart() {
-     if (document.documentElement.getAttribute("data-layout") !== "editorial")
-          return;
-     editorialUserInteracting = true;
-     clearTimeout(editorialUserInteractTimeout);
-}
-
-function handleEditorialTouchEnd() {
-     if (document.documentElement.getAttribute("data-layout") !== "editorial")
-          return;
-     clearTimeout(editorialUserInteractTimeout);
-     editorialUserInteractTimeout = setTimeout(function () {
-          editorialUserInteracting = false;
-          scheduleEditorialAutoScroll();
-     }, 3800);
-}
-
-function handleEditorialScroll() {
-     if (document.documentElement.getAttribute("data-layout") !== "editorial")
-          return;
-
-     var maxScroll =
-          document.documentElement.scrollHeight - window.innerHeight;
-     if (maxScroll > 0) {
-          var ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-          var seg = 1 / 3;
-          var rightPct = Math.min(100, Math.max(0, (ratio / seg) * 100));
-          var bottomPct = Math.min(
-               100,
-               Math.max(0, ((ratio - seg) / seg) * 100),
-          );
-          var leftPct = Math.min(
-               100,
-               Math.max(0, ((ratio - seg * 2) / seg) * 100),
-          );
-
-          var elTop = document.getElementById("edge-top");
-          var elRight = document.getElementById("edge-right");
-          var elBottom = document.getElementById("edge-bottom");
-          var elLeft = document.getElementById("edge-left");
-          var frame = document.getElementById("page-progress-frame");
-
-          if (elTop) elTop.style.width = "100%";
-          if (elRight) elRight.style.height = rightPct.toFixed(2) + "%";
-          if (elBottom) elBottom.style.width = bottomPct.toFixed(2) + "%";
-          if (elLeft) elLeft.style.height = leftPct.toFixed(2) + "%";
-          if (frame) frame.classList.toggle("is-complete", ratio >= 0.99);
-     }
-
-     editorialUserInteracting = true;
-     clearTimeout(editorialUserInteractTimeout);
-     editorialUserInteractTimeout = setTimeout(function () {
-          editorialUserInteracting = false;
-          scheduleEditorialAutoScroll();
-     }, 3500);
-}
-
-function scheduleEditorialAutoScroll() {
-     if (editorialAutoScrollTimer) {
-          clearTimeout(editorialAutoScrollTimer);
-          editorialAutoScrollTimer = null;
-     }
-     if (document.documentElement.getAttribute("data-layout") !== "editorial")
-          return;
-
-     var movieBtn = document.getElementById("movie-toggle-btn");
-     var isPaused = movieBtn && !movieBtn.classList.contains("is-active");
-     if (isPaused || editorialUserInteracting || document.hidden) return;
-
-     var slides = Array.prototype.slice.call(
-          document.querySelectorAll(".album-chapter"),
-     );
-     editorialAutoScrollTimer = setTimeout(function () {
-          editorialAutoScrollTimer = null;
-          if (
-               editorialUserInteracting ||
-               document.hidden ||
-               document.documentElement.getAttribute("data-layout") !==
-                    "editorial"
-          )
-               return;
-
-          var nextIdx = activeSlideIndex + 1;
-          if (nextIdx < slides.length) {
-               var target = slides[nextIdx];
-               if (target) {
-                    target.scrollIntoView({
-                         behavior: "smooth",
-                         block: "start",
-                    });
-                    activeSlideIndex = nextIdx;
-               }
-               scheduleEditorialAutoScroll();
-          } else {
-               var repBtn = document.getElementById("repeat-toggle-btn");
-               var isRepeat =
-                    repBtn && repBtn.classList.contains("is-active");
-               if (isRepeat) {
-                    setTimeout(function () {
-                         window.scrollTo({ top: 0, behavior: "smooth" });
-                         activeSlideIndex = 0;
-                         scheduleEditorialAutoScroll();
-                    }, 4000);
-               }
-          }
-     }, 4200);
-}
-
-function syncEditorialAutoScroll() {
-     if (document.documentElement.getAttribute("data-layout") === "editorial") {
-          scheduleEditorialAutoScroll();
-     }
-}
 
 function initLayoutSystem() {
      var saved = null;
@@ -3812,17 +3562,11 @@ function initLayoutSystem() {
      } catch (e) {}
 
      var isMobile = window.innerWidth <= 768;
+     if (saved === "editorial" || saved === "kasavu") {
+          saved = null;
+     }
      var currentLayout = saved || (isMobile ? "story" : "album");
      applyLayoutMode(currentLayout, true);
-
-     // Pure vertical flow: side tap zones removed in favor of natural vertical scroll & downward advance buttons
-     // Hide pill if dismissed previously in session
-     try {
-          if (sessionStorage.getItem("mj-pill-dismissed") === "1") {
-               var pill = document.getElementById("mobile-layout-pill");
-               if (pill) pill.classList.add("is-hidden");
-          }
-     } catch (e) {}
 }
 
 
