@@ -71,14 +71,14 @@
                rel="stylesheet"
           />
 
-          <link rel="stylesheet" href="styles.css?v=4.19" />
+          <link rel="stylesheet" href="styles.css?v=4.20" />
           <script>
                (function () {
                     try {
                          var saved = localStorage.getItem("mj-layout");
-                         if (saved === "kasavu") {
-                              location.replace("prototype/kasavu.html");
-                              return;
+                         if (saved === "kasavu" || saved === "editorial") {
+                              localStorage.removeItem("mj-layout");
+                              saved = null;
                          }
                          var isMobile = window.innerWidth <= 768;
                          var layout = saved || (isMobile ? "story" : "album");
@@ -86,59 +86,18 @@
                     } catch (e) {}
                })();
                function setLayout(layout) {
+                    if (layout === "editorial" || layout === "kasavu") return;
                     try { localStorage.setItem("mj-layout", layout); } catch (e) {}
-                    if (layout === "kasavu") {
-                         location.href = "prototype/kasavu.html";
-                         return;
-                    }
                     if (window.applyLayoutMode) {
                          window.applyLayoutMode(layout);
                     } else {
                          document.documentElement.setAttribute("data-layout", layout);
                     }
                }
-catch (e) {}
-               }
           </script>
      </head>
      <body>
           <div class="album-world">
-               <!-- Mobile Layout Switcher Pill (Try Option 2 vs Option 3) -->
-               <nav
-                    id="mobile-layout-pill"
-                    class="mobile-layout-pill"
-                    aria-label="Mobile layout preview switcher"
-               >
-                    <button
-                         type="button"
-                         class="mobile-layout-btn"
-                         data-layout-btn="editorial"
-                         onclick="setLayout('editorial')"
-                         title="Option 2: Clean Continuous Editorial Scroll"
-                    >
-                         <span>📜</span>
-                         <span>Editorial Scroll</span>
-                    </button>
-                    <button
-                         type="button"
-                         class="mobile-layout-btn"
-                         data-layout-btn="story"
-                         onclick="setLayout('story')"
-                         title="Option 3: Full-Bleed Stories"
-                    >
-                         <span>📱</span>
-                         <span>Full-Bleed Story</span>
-                    </button>
-                    <button
-                         type="button"
-                         class="mobile-layout-pill-close"
-                         onclick="dismissMobilePill()"
-                         aria-label="Dismiss view switcher"
-                         title="Dismiss switcher"
-                    >
-                         ✕
-                    </button>
-               </nav>
 
                <!-- Option 3 Full-Bleed Story Progress Bars -->
                <div
@@ -2028,8 +1987,8 @@ catch (e) {}
                </aside>
           </div>
 
-          <script src="story-frames.js?v=4.19" defer></script>
-          <script src="app.js?v=4.19" defer></script>
+          <script src="story-frames.js?v=4.20" defer></script>
+          <script src="app.js?v=4.20" defer></script>
      </body>
 </html>
 
