@@ -1,5 +1,4 @@
 var storyFrameIndex = 0;
-var storyFrameFlipped = false;
 var storyFramesBound = false;
 
 // 1. Ambient Drifting Jasmine Petals + Scroll Breeze Physics
@@ -621,7 +620,6 @@ function renderStoryPhotobook(animateText) {
           b.addEventListener("click", function (e) {
                e.stopPropagation();
                storyFrameIndex = i;
-               storyFrameFlipped = false;
                renderStoryPhotobook(true);
                if (typeof syncMoviePlayback === "function") {
                     syncMoviePlayback();
@@ -663,9 +661,6 @@ function renderStoryPhotobook(animateText) {
      var chipEl = document.getElementById("story-photo-chip");
      var titleEl = document.getElementById("story-photo-title");
      var cloudsEl = document.getElementById("story-clouds");
-     var noteOverlay = document.getElementById("story-note-overlay");
-     var backNoteEl = document.getElementById("story-back-note");
-     var flipBtn = document.getElementById("story-btn-flip");
 
      if (mediaEl) {
           mediaEl.style.background = cur.bg || "";
@@ -683,7 +678,6 @@ function renderStoryPhotobook(animateText) {
      }
      if (chipEl) chipEl.textContent = cur.chip;
      if (titleEl) titleEl.textContent = cur.title;
-     if (backNoteEl) backNoteEl.textContent = cur.backNote || "";
 
      if (cloudsEl) {
           cloudsEl.innerHTML = "";
@@ -714,16 +708,6 @@ function renderStoryPhotobook(animateText) {
           cloudsEl.classList.add("is-popped");
      }
 
-     if (noteOverlay) {
-          noteOverlay.hidden = !storyFrameFlipped;
-     }
-     if (flipBtn) {
-          flipBtn.setAttribute(
-               "aria-pressed",
-               storyFrameFlipped ? "true" : "false",
-          );
-          flipBtn.textContent = storyFrameFlipped ? "Photo ↺" : "Note ↻";
-     }
 }
 
 var storySwipeConsumed = false;
@@ -736,16 +720,12 @@ function initStoryPhotobook() {
 
      var tapPrev = document.getElementById("story-card-prev") || document.getElementById("story-tap-prev");
      var tapNext = document.getElementById("story-card-next") || document.getElementById("story-tap-next");
-     var btnFlip = document.getElementById("story-btn-flip");
      var stageEl = document.getElementById("story-bumble-stage");
 
      if (tapPrev) {
           tapPrev.addEventListener("click", function () {
                if (Date.now() < storySwipeSuppressClickUntil) return;
-               if (storyFrameFlipped) {
-                    storyFrameFlipped = false;
-                    renderStoryPhotobook(false);
-               } else if (storyFrameIndex > 0) {
+               if (storyFrameIndex > 0) {
                     storyFrameIndex -= 1;
                     renderStoryPhotobook(true);
                }
@@ -757,26 +737,13 @@ function initStoryPhotobook() {
      if (tapNext) {
           tapNext.addEventListener("click", function () {
                if (Date.now() < storySwipeSuppressClickUntil) return;
-               if (storyFrameFlipped) {
-                    storyFrameFlipped = false;
-                    renderStoryPhotobook(false);
-               } else if (storyFrameIndex < STORY_FRAMES.length - 1) {
+               if (storyFrameIndex < STORY_FRAMES.length - 1) {
                     storyFrameIndex += 1;
                     renderStoryPhotobook(true);
                } else if (typeof advanceFromStoryDeck === "function") {
                     advanceFromStoryDeck();
                     return;
                }
-               if (typeof syncMoviePlayback === "function")
-                    syncMoviePlayback();
-          });
-     }
-
-     if (btnFlip) {
-          btnFlip.addEventListener("click", function (e) {
-               e.stopPropagation();
-               storyFrameFlipped = !storyFrameFlipped;
-               renderStoryPhotobook(false);
                if (typeof syncMoviePlayback === "function")
                     syncMoviePlayback();
           });
@@ -815,7 +782,6 @@ function initStoryPhotobook() {
                     ) {
                          storySwipeConsumed = true;
                          storySwipeSuppressClickUntil = Date.now() + 360;
-                         storyFrameFlipped = false;
                          if (dx < 0) {
                               if (storyFrameIndex < STORY_FRAMES.length - 1) {
                                    storyFrameIndex += 1;
@@ -841,19 +807,16 @@ function initStoryPhotobook() {
 
 function enterStoryChapter(fromBottom) {
      storyFrameIndex = fromBottom ? STORY_FRAMES.length - 1 : 0;
-     storyFrameFlipped = false;
      renderStoryPhotobook(false);
 }
 
 function resetStoryChapter() {
-     storyFrameFlipped = false;
 }
 
 function stepStoryFrame(delta) {
      var next = storyFrameIndex + delta;
      if (next < 0 || next >= STORY_FRAMES.length) return false;
      storyFrameIndex = next;
-     storyFrameFlipped = false;
      renderStoryPhotobook(true);
      return true;
 }
@@ -914,7 +877,7 @@ function syncFarewellCopy() {
      }
      if (farewellSignoff) {
           farewellSignoff.textContent =
-               "Manna & John • July 12, 2027 • Kerala";
+               "Manna & John • July 12, 2027"; // nbsp keeps the date on one line if it wraps
      }
 }
 
@@ -1853,9 +1816,7 @@ function setupDeckNavigation() {
                     : slide.id === "story"
                       ? storyFrameIndex === 0
                            ? 3200
-                           : storyFrameFlipped
-                             ? 10000
-                             : (typeof STORY_FRAMES !== "undefined" && storyFrameIndex === STORY_FRAMES.length - 1)
+                           : (typeof STORY_FRAMES !== "undefined" && storyFrameIndex === STORY_FRAMES.length - 1)
                                ? 9000
                                : 6000
                       : MOVIE_DWELL_MS[slide.id] || 3800;
@@ -1995,9 +1956,6 @@ function setupDeckNavigation() {
           });
           activeSlideIndex = idx;
           updateScrollProgress(idx);
-          if (typeof updateMobileStoryBars === "function") {
-               updateMobileStoryBars(idx);
-          }
           if (slides[idx] && slides[idx].id === "schedule") {
                var sched =
                     document.getElementById("schedule-sheet");
@@ -2123,9 +2081,6 @@ function setupDeckNavigation() {
 
           activeSlideIndex = toIdx;
           updateScrollProgress(toIdx);
-          if (typeof updateMobileStoryBars === "function") {
-               updateMobileStoryBars(toIdx);
-          }
           updateMovieToggleUI();
           syncInvitationTimer();
 
@@ -3510,23 +3465,6 @@ function setLayout(layout) {
      applyLayoutMode(layout, false);
 }
 window.setLayout = setLayout;
-
-function updateMobileStoryBars(activeIdx) {
-     var bars = document.querySelectorAll(".m-story-bar");
-     bars.forEach(function (bar, i) {
-          var fill = bar.querySelector(".m-story-bar-fill");
-          if (i < activeIdx) {
-               bar.classList.add("is-seen");
-               if (fill) fill.style.width = "100%";
-          } else if (i === activeIdx) {
-               bar.classList.remove("is-seen");
-               if (fill) fill.style.width = "100%";
-          } else {
-               bar.classList.remove("is-seen");
-               if (fill) fill.style.width = "0%";
-          }
-     });
-}
 
 function applyLayoutMode(layout, isInitial) {
      var isMobile = window.innerWidth <= 768;
