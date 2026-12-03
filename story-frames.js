@@ -7,14 +7,13 @@
 var STORY_FRAMES = [
      {
           type: "intro",
-          eyebrow: "Frames & Side Notes",
           title: "Through Our Eyes",
-          subtitle: "Manna & John • Four frames, told in our own banter",
+          subtitle: "Four frames, told in our own banter",
           hint: "Tap right or swipe to begin",
      },
      {
           type: "photo",
-          chip: "01 • Dubai & Kuwait",
+          chip: "Dubai & Kuwait",
           title: "Two Coasts, Same Direction",
           imgSrc: "",
           imgPos: "center 22%",
@@ -37,7 +36,7 @@ var STORY_FRAMES = [
      },
      {
           type: "photo",
-          chip: "02 • Saintgits",
+          chip: "Saintgits",
           title: "Where Everything Started",
           imgSrc: "",
           imgPos: "center 22%",
@@ -60,7 +59,7 @@ var STORY_FRAMES = [
      },
      {
           type: "photo",
-          chip: "03 • Trivandrum",
+          chip: "Trivandrum",
           title: "Drives, Coffee & Same Team",
           imgSrc: "",
           imgPos: "center 22%",
@@ -83,7 +82,7 @@ var STORY_FRAMES = [
      },
      {
           type: "photo",
-          chip: "04 • July 2027",
+          chip: "July 2027",
           title: "See You in Kerala",
           imgSrc: "",
           imgPos: "center 22%",

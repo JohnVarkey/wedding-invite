@@ -571,12 +571,13 @@ function updateScrollProgress(slideIdx) {
      var elLeft = document.getElementById("edge-left");
      var frame = document.getElementById("page-progress-frame");
 
-     if (elTop) elTop.style.width = "100%";
+     // scale, not width/height, so the fill animates on the compositor
+     if (elTop) elTop.style.transform = "scaleX(1)";
      if (elRight)
-          elRight.style.height = rightPct.toFixed(2) + "%";
+          elRight.style.transform = "scaleY(" + (rightPct / 100).toFixed(4) + ")";
      if (elBottom)
-          elBottom.style.width = bottomPct.toFixed(2) + "%";
-     if (elLeft) elLeft.style.height = leftPct.toFixed(2) + "%";
+          elBottom.style.transform = "scaleX(" + (bottomPct / 100).toFixed(4) + ")";
+     if (elLeft) elLeft.style.transform = "scaleY(" + (leftPct / 100).toFixed(4) + ")";
      if (frame)
           frame.classList.toggle("is-complete", ratio >= 0.995);
 }
@@ -643,14 +644,12 @@ function renderStoryPhotobook(animateText) {
      if (cur.type === "intro") {
           introEl.classList.remove("is-hidden");
           photoEl.classList.add("is-hidden");
-          var elEyebrow = document.getElementById("story-intro-eyebrow");
           var elIntroTitle = document.getElementById("story-intro-title");
           var elIntroSub = document.getElementById("story-intro-sub");
           var elIntroHint = document.getElementById("story-intro-hint");
-          if (elEyebrow) elEyebrow.textContent = cur.eyebrow;
           if (elIntroTitle) elIntroTitle.textContent = cur.title;
           if (elIntroSub) elIntroSub.textContent = cur.subtitle;
-          if (elIntroHint) elIntroHint.textContent = cur.hint + " ›";
+          if (elIntroHint) elIntroHint.textContent = cur.hint;
           return;
      }
 
@@ -849,35 +848,10 @@ function updateCountdown() {
 
 // 5. Interactive Keepsake RSVP Confirmation & Final Farewell Origami Card
 var farewellTimers = [];
-var rsvpGuestName = "";
-var rsvpGuestAttending = true;
 
 function clearFarewellTimers() {
      while (farewellTimers.length) {
           clearTimeout(farewellTimers.pop());
-     }
-}
-
-function syncFarewellCopy() {
-     var farewellTitle =
-          document.getElementById("farewell-title");
-     var farewellCopy = document.getElementById("farewell-copy");
-     var farewellSignoff =
-          document.getElementById("farewell-signoff");
-
-     if (farewellTitle) {
-          farewellTitle.textContent = rsvpGuestName
-               ? "Thank You, " + rsvpGuestName
-               : "Thank You";
-     }
-     if (farewellCopy) {
-          farewellCopy.textContent = rsvpGuestAttending
-               ? "We are truly looking forward to celebrating with you at the start of a new chapter in our lives."
-               : "We carry your warm wishes with us as we begin our life together.";
-     }
-     if (farewellSignoff) {
-          farewellSignoff.textContent =
-               "Manna & John • July 12, 2027"; // nbsp keeps the date on one line if it wraps
      }
 }
 
@@ -903,7 +877,6 @@ function resetFarewellStage() {
                "is-flying",
           );
      }
-     syncFarewellCopy();
      updateScrollProgress(activeSlideIndex);
 }
 
@@ -919,7 +892,6 @@ function triggerRsvpOrigami(initialDelayMs) {
      if (!rsvpChapter || !rsvpSheet || rsvpOrigamiStarted)
           return;
 
-     syncFarewellCopy();
      rsvpOrigamiStarted = true;
      clearFarewellTimers();
 
@@ -1033,74 +1005,6 @@ function triggerRsvpOrigami(initialDelayMs) {
 var syncMoviePlayback = function () {};
 var toggleMovieAutoPlay = function () {};
 var toggleMovieRepeat = function () {};
-var notifyMovieFormInteraction = function () {};
-var rsvpJustSubmitted = false;
-
-function handleRsvpSubmit(event) {
-     event.preventDefault();
-     var name = document
-          .getElementById("rsvp-name")
-          .value.trim();
-     var attendance =
-          document.getElementById("rsvp-attendance").value;
-     var guests = document.getElementById("rsvp-guests").value;
-     var notes = document
-          .getElementById("rsvp-notes")
-          .value.trim();
-
-     if (!name) return;
-
-     rsvpGuestName = name;
-     rsvpGuestAttending = attendance.indexOf("Wedding") !== -1;
-     syncFarewellCopy();
-
-     var message =
-          "Dearest <strong>" +
-          escapeHtml(name) +
-          "</strong>, we have joyfully recorded your reply for <strong>" +
-          escapeHtml(guests) +
-          "</strong> — <em>" +
-          escapeHtml(attendance) +
-          "</em>.";
-
-     if (notes) {
-          message +=
-               '<br><span style="display:inline-block; margin-top:8px; padding:6px 12px; border-radius:999px; background:var(--bg-cotton); border:1px solid var(--border-chip); color:var(--ink-primary); font-size:0.8rem;">Your Note: ' +
-               escapeHtml(notes) +
-               "</span>";
-     }
-
-     document.getElementById("rsvp-receipt-body").innerHTML =
-          message;
-     document.getElementById("rsvp-form-card").style.display =
-          "none";
-     document
-          .getElementById("rsvp-receipt")
-          .classList.add("is-visible");
-     rsvpJustSubmitted = true;
-     notifyMovieFormInteraction(false);
-     syncMoviePlayback();
-}
-
-function editRsvp() {
-     rsvpJustSubmitted = false;
-     document
-          .getElementById("rsvp-receipt")
-          .classList.remove("is-visible");
-     document.getElementById("rsvp-form-card").style.display =
-          "block";
-     notifyMovieFormInteraction(true);
-}
-
-function escapeHtml(value) {
-     return String(value)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
-}
-
 // 6. Live Colour Palette Preview Switcher
 var PALETTES = {
      "olive-gold": {
@@ -1117,11 +1021,11 @@ var PALETTES = {
 var PALETTE_STORAGE_KEY = "mj-wedding-palette-v3";
 
 function applyPaletteState(paletteId, persist) {
-     if (!PALETTES[paletteId]) paletteId = "olive-gold";
+     if (!PALETTES[paletteId]) paletteId = "olive-champagne";
      var meta = PALETTES[paletteId];
 
      document.documentElement.setAttribute(
-          "data-palette",
+          "data-theme",
           paletteId,
      );
 
@@ -1195,7 +1099,7 @@ function togglePaletteMenu(forceState) {
 }
 
 function initPaletteSwitcher() {
-     var initial = "olive-gold";
+     var initial = "olive-champagne";
      try {
           var params = new URLSearchParams(
                window.location.search,
@@ -1531,13 +1435,10 @@ function setupDeckNavigation() {
           invitation: 4800,
           schedule: 4200,
           story: 4200,
-          travel: 4500,
-          rsvp: 4000,
+          rsvp: 4500,
      };
      var movieUserPaused = false;
      var movieRepeatEnabled = false;
-     var movieFormPaused = false;
-     var movieFormManualOverride = false;
      var movieTimer = null;
      var movieScrollTimer = null;
      var movieAutoScrollingUntil = 0;
@@ -1549,31 +1450,6 @@ function setupDeckNavigation() {
                     "(prefers-reduced-motion: reduce)",
                ).matches
           );
-     }
-
-     function isRsvpEditing() {
-          var slide = slides[activeSlideIndex];
-          if (!slide || slide.id !== "rsvp" || rsvpJustSubmitted)
-               return false;
-          if (movieFormManualOverride) return false;
-          if (movieFormPaused) return true;
-
-          var card = document.getElementById("rsvp-form-card");
-          if (!card || card.style.display === "none")
-               return false;
-
-          var activeEl = document.activeElement;
-          if (activeEl && card.contains(activeEl)) return true;
-
-          var nameInput = document.getElementById("rsvp-name");
-          var notesInput = document.getElementById("rsvp-notes");
-          if (
-               (nameInput && nameInput.value.trim()) ||
-               (notesInput && notesInput.value.trim())
-          ) {
-               return true;
-          }
-          return false;
      }
 
      function clearMovieTimers() {
@@ -1593,7 +1469,7 @@ function setupDeckNavigation() {
                document.getElementById("movie-toggle-icon");
           var label =
                document.getElementById("movie-toggle-label");
-          var isPaused = movieUserPaused || isRsvpEditing();
+          var isPaused = movieUserPaused;
           if (btn) {
                btn.classList.toggle("is-active", !isPaused);
                btn.setAttribute(
@@ -1806,14 +1682,19 @@ function setupDeckNavigation() {
           if (
                slide.id === "invitation" &&
                (!invitationRevealed || !invitationDetailsShown)
-          )
+          ) {
+               // Invitation's first phase runs on its own timer; restart it from full too.
+               if (invitationDetailsTimer) {
+                    clearTimeout(invitationDetailsTimer);
+                    invitationDetailsTimer = null;
+               }
+               invitationDetailsRemainingMs = DETAILS_READ_DELAY_MS;
+               syncInvitationTimer();
                return;
-          if (isRsvpEditing()) return;
+          }
 
           var dwellMs =
-               slide.id === "rsvp" && rsvpJustSubmitted
-                    ? 2200
-                    : slide.id === "story"
+               slide.id === "story"
                       ? storyFrameIndex === 0
                            ? 3200
                            : (typeof STORY_FRAMES !== "undefined" && storyFrameIndex === STORY_FRAMES.length - 1)
@@ -1836,8 +1717,7 @@ function setupDeckNavigation() {
                          movieUserPaused ||
                          isTransitioning ||
                          isAlbumOpening ||
-                         isTouching ||
-                         isRsvpEditing()
+                         isTouching
                     )
                          return;
                     movieAutoScrollingUntil = Date.now() + 900;
@@ -1855,8 +1735,7 @@ function setupDeckNavigation() {
                               !movieUserPaused &&
                               !isTransitioning &&
                               !isAlbumOpening &&
-                              !isTouching &&
-                              !isRsvpEditing()
+                              !isTouching
                          ) {
                               advanceFromCurrentSlide();
                          }
@@ -1869,8 +1748,7 @@ function setupDeckNavigation() {
                          !movieUserPaused &&
                          !isTransitioning &&
                          !isAlbumOpening &&
-                         !isTouching &&
-                         !isRsvpEditing()
+                         !isTouching
                     ) {
                           if (
                                slide &&
@@ -1894,14 +1772,6 @@ function setupDeckNavigation() {
      toggleMovieAutoPlay = function () {
           if (movieUserPaused) {
                movieUserPaused = false;
-               if (isRsvpEditing()) {
-                    movieFormPaused = false;
-                    movieFormManualOverride = true;
-               }
-               scheduleMovieStep();
-          } else if (isRsvpEditing()) {
-               movieFormPaused = false;
-               movieFormManualOverride = true;
                scheduleMovieStep();
           } else {
                movieUserPaused = true;
@@ -1921,16 +1791,6 @@ function setupDeckNavigation() {
           ) {
                clearMovieTimers();
           }
-     };
-
-     notifyMovieFormInteraction = function (paused) {
-          movieFormPaused = !!paused;
-          if (movieFormPaused) {
-               movieFormManualOverride = false;
-               movieAutoScrollingUntil = 0;
-               clearMovieTimers();
-          }
-          scheduleMovieStep();
      };
 
      function clearLeaveTimer(idx) {
@@ -2016,9 +1876,6 @@ function setupDeckNavigation() {
                     resetStoryChapter();
                }
                if (fromSlide.id === "rsvp") {
-                    rsvpJustSubmitted = false;
-                    movieFormPaused = false;
-                    movieFormManualOverride = false;
                     clearFarewellTimers();
                     var fl = document.getElementById(
                          "origami-flight-layer",
@@ -2205,9 +2062,6 @@ function setupDeckNavigation() {
           wheelAccum = 0;
 
           if (idx === 0) {
-               rsvpJustSubmitted = false;
-               movieFormPaused = false;
-               movieFormManualOverride = false;
                if (typeof resetCoverVerseSequence === "function") {
                     resetCoverVerseSequence();
                }
@@ -2595,31 +2449,6 @@ function setupDeckNavigation() {
                     }
                });
           });
-
-     var rsvpFormCard =
-          document.getElementById("rsvp-form-card");
-     if (rsvpFormCard) {
-          [
-               "focusin",
-               "input",
-               "change",
-               "keydown",
-               "compositionstart",
-               "mousedown",
-               "touchstart",
-               "pointerdown",
-          ].forEach(function (evtName) {
-               rsvpFormCard.addEventListener(
-                    evtName,
-                    function () {
-                         notifyMovieFormInteraction(true);
-                    },
-                    evtName === "touchstart"
-                         ? { passive: true }
-                         : false,
-               );
-          });
-     }
 
      document.addEventListener(
           "visibilitychange",
@@ -3515,22 +3344,22 @@ var COVER_LOVE_VERSES = [
      {
           prefix: "There is no fear in",
           suffix: "but perfect love drives out fear.",
-          citation: "1 JOHN 4:18",
+          citation: "1 John 4:18",
      },
      {
           prefix: "Many waters cannot quench",
           suffix: "neither can floods drown it.",
-          citation: "SONG OF SOLOMON 8:7",
+          citation: "Song of Solomon 8:7",
      },
      {
           prefix: "And over all these virtues put on",
           suffix: "which binds them all together in perfect harmony.",
-          citation: "COLOSSIANS 3:14",
+          citation: "Colossians 3:14",
      },
      {
           prefix: "And now these three remain: faith, hope and",
           suffix: "but the greatest of these is love.",
-          citation: "1 CORINTHIANS 13:13",
+          citation: "1 Corinthians 13:13",
      },
 ];
 

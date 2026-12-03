@@ -1,8 +1,16 @@
+/* Hallmark · checked: 2026-12-03 · genre: editorial (inferred: a wedding invitation)
+ * floor: 0 FAIL · fixed: 10a, 19, 34, 48, 54, 62, 63, 67, 2b, 26b · structural: printed, not rebuilt (3, 29, F5, F7, F24)
+ * built: the project · redesign: polish · v2.0.0 */
+/* Hallmark · dropped Frames & Side Notes, Keepsake Confirmation, With Love & Gratitude, story-intro-eyebrow · gate 54 names these eyebrows over headings */
+/* Hallmark · dropped A Kerala Wedding • July 12, 2027 · the cover eyebrow above the names; the date still shows on the invitation */
+/* Hallmark · reworded "Manna & John — Our Wedding Story | July 2027" to "Manna & John: Our Wedding Story, July 2027" · gate 19 names the dash */
+/* Hallmark · reworded "M & J • July 12, 2027 • Kerala" to "M & J, Kerala, July 12, 2027" · gate 63 names the dot string */
+/* Hallmark · dropped #rsvp, onclick="editRsvp()", onsubmit="handleRsvpSubmit(event)", rsvp-attendance, rsvp-form, rsvp-form-card, rsvp-guests, rsvp-name, rsvp-notes, rsvp-receipt, rsvp-receipt-body · the couple removed the RSVP form; replies were never sent anywhere */
+/* Hallmark · dropped onclick="triggerRsvpOrigami(0)" · the letter page and its Continue button were removed; swiping on from Travel now folds it into the bird */
 /* ==========================================================================
            1. DARK-OLIVE-PRIMARY PALETTES & BASE RESET
            ========================================================================== */
-:root,
-:root[data-palette="olive-gold"] {
+:root {
      color-scheme: dark;
      --bg-backdrop: #171f10;
      --bg-linen: #29351d;
@@ -86,9 +94,61 @@
      --font-sans:
           "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont,
           "Segoe UI", Roboto, sans-serif;
+     /* lifted from rules: shadows, scrims and one-off tints */
+     --shadow-34: rgba(0, 0, 0, 0.34);
+     --ivory-24: rgba(245, 241, 228, 0.24);
+     --gold-65: rgba(212, 180, 106, 0.65);
+     --gold-45: rgba(212, 180, 106, 0.45);
+     --shadow-60: rgba(0, 0, 0, 0.6);
+     --shadow-55: rgba(0, 0, 0, 0.55);
+     --olive-scrim-86: rgba(23, 31, 16, 0.86);
+     --olive-scrim-56: rgba(18, 25, 12, 0.56);
+     --gold-35: rgba(212, 180, 106, 0.35);
+     --olive-scrim-85: rgba(24, 33, 16, 0.85);
+     --white-6: rgba(255, 255, 255, 0.06);
+     --shadow-36: rgba(0, 0, 0, 0.36);
+     --shadow-22: rgba(0, 0, 0, 0.22);
+     --shadow-warm-18: rgba(24, 24, 20, 0.18);
+     --gold-25: rgba(212, 180, 106, 0.25);
+     --love-pill-bg: #e6be50;
+     --love-pill-ink: #172110;
+     --love-gold-45: rgba(230, 190, 80, 0.45);
+     --love-gold-70: rgba(230, 190, 80, 0.7);
+     --shadow-20: rgba(0, 0, 0, 0.2);
+     --shadow-olive-28: rgba(4, 7, 3, 0.28);
+     --olive-scrim-72: rgba(18, 30, 22, 0.72);
+     --gold-warm-38: rgba(212, 169, 86, 0.38);
+     --advance-gold: #e6ca65;
+     --shadow-28: rgba(0, 0, 0, 0.28);
+     --gold-warm-16: rgba(212, 169, 86, 0.16);
+     --gold-warm-85: rgba(212, 169, 86, 0.85);
+     --advance-hover-ink: #fffdf5;
+     --gold-warm-24: rgba(212, 169, 86, 0.24);
+     /* palette switcher previews: fixed, they show the other palette */
+     --swatch-gold-bg: #29351d;
+     --swatch-gold-accent: #d4b46a;
+     --swatch-gold-ink: #f5f1e4;
+     --swatch-champagne-bg: #24311d;
+     --swatch-champagne-accent: #dfc592;
+     --swatch-champagne-ink: #f7f5ee;
+     --shadow-olive-34: rgba(4, 7, 3, 0.34);
+     --olive-scrim-72-2: rgba(43, 55, 31, 0.72);
+     --olive-scrim-92: rgba(21, 29, 14, 0.92);
+     --olive-scrim-56-2: rgba(14, 20, 9, 0.56);
+     --olive-scrim-4: rgba(14, 20, 9, 0.04);
+     --olive-scrim-0: rgba(14, 20, 9, 0);
+     --olive-scrim-78: rgba(14, 20, 9, 0.78);
+     --olive-scrim-95: rgba(12, 18, 8, 0.95);
+     --shadow-olive-44: rgba(3, 6, 2, 0.44);
+     --ivory-18: rgba(255, 252, 238, 0.18);
+     --olive-scrim-45: rgba(31, 41, 22, 0.45);
+     --olive-scrim-72-3: rgba(18, 25, 12, 0.72);
+     --shadow-olive-32: rgba(4, 7, 3, 0.32);
+     --shadow-olive-26: rgba(4, 7, 3, 0.26);
+     --shadow-olive-36: rgba(4, 7, 3, 0.36);
 }
 
-:root[data-palette="olive-champagne"] {
+:root[data-theme="olive-champagne"] {
      color-scheme: dark;
      --bg-backdrop: #141c11;
      --bg-linen: #24311d;
@@ -180,7 +240,7 @@ html {
      background-color: var(--bg-backdrop);
      color: var(--ink-espresso);
      height: 100%;
-     overflow: hidden;
+     overflow: clip;
      overscroll-behavior: none;
      scrollbar-width: none;
      -ms-overflow-style: none;
@@ -198,7 +258,7 @@ body {
      margin: 0;
      padding: 0;
      height: 100%;
-     overflow: hidden;
+     overflow: clip;
      overscroll-behavior: none;
      background-color: var(--bg-backdrop);
      color: var(--ink-espresso);
@@ -283,7 +343,7 @@ body {
      display: block;
      width: 100%;
      height: 100%;
-     filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.34));
+     filter: drop-shadow(0 6px 14px var(--shadow-34));
      overflow: visible;
 }
 
@@ -355,7 +415,7 @@ body {
      padding: 0 14px;
      width: 100%;
      overflow-y: auto;
-     overflow-x: hidden;
+     overflow-x: clip;
      -webkit-overflow-scrolling: touch;
      overscroll-behavior-y: contain;
      touch-action: pan-y;
@@ -438,7 +498,7 @@ body {
      background-size: 20px 20px;
      border: 1px solid var(--border-card);
      box-shadow:
-          inset 22px 0 34px rgba(0, 0, 0, 0.34),
+          inset 22px 0 34px var(--shadow-34),
           inset -3px 0 0 var(--bg-surface),
           inset -5px 0 0 var(--border-card),
           0 18px 42px var(--shadow-ink);
@@ -467,12 +527,12 @@ body {
      background: linear-gradient(
           90deg,
           var(--spine-start) 0%,
-          rgba(0, 0, 0, 0.28) 55%,
+          var(--shadow-28) 55%,
           transparent 100%
      );
 }
 
-.album-inner-ornament {
+.js .album-inner-ornament {
      text-align: center;
      color: var(--kasavu-gold);
      font-size: 1.15rem;
@@ -582,8 +642,6 @@ body {
      display: block;
      font-size: 0.68rem;
      font-weight: 700;
-     letter-spacing: 0.24em;
-     text-transform: uppercase;
      color: var(--ink-muted);
      margin-bottom: 4px;
 }
@@ -687,8 +745,6 @@ body {
      display: block;
      font-size: 0.63rem;
      font-weight: 700;
-     letter-spacing: 0.22em;
-     text-transform: uppercase;
      color: var(--kasavu-gold-deep);
      margin-bottom: 6px;
 }
@@ -755,9 +811,7 @@ body {
 .postmark-badge small {
      font-size: 0.44rem;
      font-weight: 700;
-     letter-spacing: 0.12em;
      color: var(--kasavu-gold-deep);
-     text-transform: uppercase;
      line-height: 1.1;
 }
 
@@ -765,7 +819,6 @@ body {
      font-size: 0.55rem;
      font-weight: 700;
      color: var(--ink-primary);
-     letter-spacing: 0.04em;
      margin-top: 1px;
      line-height: 1.1;
 }
@@ -806,8 +859,6 @@ body {
      color: var(--ink-primary);
      font-size: 0.67rem;
      font-weight: 700;
-     letter-spacing: 0.16em;
-     text-transform: uppercase;
      text-decoration: none;
      white-space: nowrap;
      justify-self: center;
@@ -901,8 +952,6 @@ body {
 .sheet-label {
      font-size: 0.68rem;
      font-weight: 700;
-     letter-spacing: 0.22em;
-     text-transform: uppercase;
      color: var(--kasavu-gold-deep);
 }
 
@@ -923,8 +972,6 @@ body {
      display: block;
      font-size: 0.68rem;
      font-weight: 700;
-     letter-spacing: 0.22em;
-     text-transform: uppercase;
      color: var(--kasavu-gold-deep);
      margin-bottom: 4px;
 }
@@ -964,12 +1011,6 @@ body {
      );
 }
 
-.chapter-lead {
-     font-size: 0.92rem;
-     color: var(--ink-espresso);
-     margin: 0;
-     line-height: 1.65;
-}
 
 .sheet-footer {
      display: flex;
@@ -1105,7 +1146,7 @@ body {
      display: block;
 }
 
-.invite-names-short {
+.js .invite-names-short {
      opacity: 0;
      transform: scale(0.95);
      filter: blur(6px);
@@ -1180,9 +1221,9 @@ body {
      pointer-events: auto;
 }
 
-.invitation-details-reveal .lotus-divider,
-.invitation-details-reveal .wedding-datetime-card,
-.invitation-details-reveal .countdown-card {
+.js .invitation-details-reveal .lotus-divider,
+.js .invitation-details-reveal .wedding-datetime-card,
+.js .invitation-details-reveal .countdown-card {
      opacity: 0;
      transform: scale(0.96);
      /* no filter blur here: these cards use backdrop-filter, and blurring them per frame stutters on phones */
@@ -1228,7 +1269,7 @@ body {
      border-radius: 16px;
      padding: 18px 16px;
      box-shadow:
-          0 10px 26px rgba(4, 7, 3, 0.34),
+          0 10px 26px var(--shadow-olive-34),
           inset 0 1px 0 var(--glass-specular);
 }
 
@@ -1236,8 +1277,6 @@ body {
      display: block;
      font-size: 0.65rem;
      font-weight: 700;
-     letter-spacing: 0.22em;
-     text-transform: uppercase;
      color: var(--kasavu-gold-deep);
      margin-bottom: 10px;
 }
@@ -1258,8 +1297,6 @@ body {
      border-bottom: 1px solid var(--accent-soft-40);
      font-size: 0.74rem;
      font-weight: 700;
-     letter-spacing: 0.18em;
-     text-transform: uppercase;
      color: var(--ink-primary);
 }
 
@@ -1274,8 +1311,6 @@ body {
 .wedding-dt-center small {
      font-size: 0.68rem;
      font-weight: 700;
-     letter-spacing: 0.2em;
-     text-transform: uppercase;
      color: var(--kasavu-gold);
      margin-bottom: 3px;
 }
@@ -1357,8 +1392,6 @@ body {
      font-style: normal;
      font-size: 0.74rem;
      font-weight: 700;
-     letter-spacing: 0.2em;
-     text-transform: uppercase;
      color: var(--kasavu-gold-deep);
 }
 
@@ -1366,8 +1399,6 @@ body {
      margin-top: 22px;
      font-size: 0.66rem;
      font-weight: 600;
-     letter-spacing: 0.16em;
-     text-transform: uppercase;
      color: var(--ink-muted);
      opacity: 0.85;
 }
@@ -1461,19 +1492,19 @@ body {
      width: 100%;
      height: 3.5px;
      border-radius: 999px;
-     background: rgba(245, 241, 228, 0.24);
+     background: var(--ivory-24);
      transition:
           background-color 0.25s ease,
           transform 0.2s ease;
 }
 
 .bumble-bar.is-seen .bumble-bar-fill {
-     background: rgba(212, 180, 106, 0.65);
+     background: var(--gold-65);
 }
 
 .bumble-bar.is-active .bumble-bar-fill {
      background: var(--kasavu-gold);
-     box-shadow: 0 0 8px rgba(212, 180, 106, 0.45);
+     box-shadow: 0 0 8px var(--gold-45);
 }
 
 /* Card 0: Plain Heading Intro Card */
@@ -1490,13 +1521,13 @@ body {
      background:
           radial-gradient(
                circle at 50% 42%,
-               rgba(212, 180, 106, 0.14) 0%,
+               var(--kasavu-gold-tint) 0%,
                transparent 62%
           ),
           linear-gradient(
                160deg,
-               rgba(43, 55, 31, 0.72) 0%,
-               rgba(21, 29, 14, 0.92) 100%
+               var(--olive-scrim-72-2) 0%,
+               var(--olive-scrim-92) 100%
           );
 }
 
@@ -1531,8 +1562,6 @@ body {
      border: 1px solid var(--border-gold);
      font-size: 0.72rem;
      font-weight: 700;
-     letter-spacing: 0.14em;
-     text-transform: uppercase;
      color: var(--kasavu-gold-deep);
 }
 
@@ -1581,11 +1610,11 @@ body {
      inset: 0;
      background: linear-gradient(
           to bottom,
-          rgba(14, 20, 9, 0.56) 0%,
-          rgba(14, 20, 9, 0.04) 24%,
-          rgba(14, 20, 9, 0) 48%,
-          rgba(14, 20, 9, 0.78) 74%,
-          rgba(12, 18, 8, 0.95) 100%
+          var(--olive-scrim-56-2) 0%,
+          var(--olive-scrim-4) 24%,
+          var(--olive-scrim-0) 48%,
+          var(--olive-scrim-78) 74%,
+          var(--olive-scrim-95) 100%
      );
      pointer-events: none;
 }
@@ -1611,10 +1640,8 @@ body {
      display: inline-block;
      font-size: 0.62rem;
      font-weight: 700;
-     letter-spacing: 0.16em;
-     text-transform: uppercase;
      color: var(--kasavu-gold-deep);
-     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+     text-shadow: 0 1px 4px var(--shadow-60);
 }
 
 .bumble-photo-title {
@@ -1624,7 +1651,7 @@ body {
      font-weight: 600;
      color: var(--ink-primary);
      line-height: 1.12;
-     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+     text-shadow: 0 2px 8px var(--shadow-55);
 }
 
 /* Cloud Pop-up Conversation (2-3 Back & Forth Bubbles) */
@@ -1646,7 +1673,7 @@ body {
      display: flex;
      align-items: flex-start;
      gap: 7px;
-     background: rgba(23, 31, 16, 0.86);
+     background: var(--olive-scrim-86);
      background-image: linear-gradient(
           135deg,
           var(--kasavu-gold-tint) 0%,
@@ -1656,8 +1683,11 @@ body {
      -webkit-backdrop-filter: blur(10px) saturate(140%);
      border: 1px solid var(--border-gold);
      box-shadow:
-          0 8px 20px rgba(3, 6, 2, 0.44),
-          inset 0 1px 0 rgba(255, 252, 238, 0.18);
+          0 8px 20px var(--shadow-olive-44),
+          inset 0 1px 0 var(--ivory-18);
+}
+
+.js .cloud-bubble {
      opacity: 0;
      transform: translateY(10px) scale(0.95);
 }
@@ -1746,8 +1776,8 @@ body {
           padding: 34px 26px 24px;
           background: linear-gradient(
                155deg,
-               rgba(31, 41, 22, 0.45) 0%,
-               rgba(18, 25, 12, 0.72) 100%
+               var(--olive-scrim-45) 0%,
+               var(--olive-scrim-72-3) 100%
           );
      }
      .bumble-top-meta {
@@ -1810,8 +1840,8 @@ body {
      width: 30px;
      height: 30px;
      border-radius: 50%;
-     background: rgba(18, 25, 12, 0.56);
-     border: 1px solid rgba(212, 180, 106, 0.35);
+     background: var(--olive-scrim-56);
+     border: 1px solid var(--gold-35);
      color: var(--ink-primary);
      font-size: 1.25rem;
      line-height: 1;
@@ -1828,7 +1858,7 @@ body {
 .bumble-tap-zone:hover .bumble-chevron,
 .bumble-tap-zone:active .bumble-chevron {
      opacity: 1;
-     background: rgba(24, 33, 16, 0.85);
+     background: var(--olive-scrim-85);
      transform: scale(1.06);
 }
 
@@ -1849,7 +1879,7 @@ body {
      padding: 15px;
      text-align: center;
      box-shadow:
-          0 10px 26px rgba(4, 7, 3, 0.32),
+          0 10px 26px var(--shadow-olive-32),
           inset 0 1px 0 var(--glass-specular);
 }
 
@@ -1857,8 +1887,6 @@ body {
      display: block;
      font-size: 0.65rem;
      font-weight: 700;
-     letter-spacing: 0.18em;
-     text-transform: uppercase;
      color: var(--kasavu-gold-deep);
      margin-bottom: 9px;
 }
@@ -1874,10 +1902,11 @@ body {
      border: 1px solid var(--glass-edge);
      border-radius: 10px;
      padding: 8px 4px;
-     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+     box-shadow: inset 0 1px 0 var(--white-6);
 }
 
 .countdown-num {
+     font-variant-numeric: tabular-nums;
      display: block;
      font-family: var(--font-serif);
      font-size: 1.55rem;
@@ -1890,8 +1919,6 @@ body {
      display: block;
      font-size: 0.6rem;
      font-weight: 600;
-     letter-spacing: 0.12em;
-     text-transform: uppercase;
      color: var(--ink-muted);
      margin-top: 2px;
 }
@@ -1988,13 +2015,13 @@ body {
      font-size: 0.94rem;
      line-height: 1.38;
      color: var(--ink-muted);
-     margin: 0 auto 16px;
+     margin: 0 auto 1rem;
 }
 
 .travel-pillars {
      display: grid;
      grid-template-columns: 1fr;
-     gap: 10px;
+     gap: 0.625rem;
      text-align: left;
 }
 
@@ -2004,16 +2031,16 @@ body {
      border-radius: 14px;
      padding: 12px 13px;
      box-shadow:
-          0 8px 20px rgba(4, 7, 3, 0.26),
+          0 8px 20px var(--shadow-olive-26),
           inset 0 1px 0 var(--glass-specular);
 }
 
 .travel-pillar-head {
      display: flex;
      align-items: center;
-     gap: 9px;
-     padding-bottom: 8px;
-     margin-bottom: 9px;
+     gap: 0.5625rem;
+     padding-bottom: 0.5rem;
+     margin-bottom: 0.5625rem;
      border-bottom: 1px solid var(--accent-soft-18);
 }
 
@@ -2071,7 +2098,7 @@ body {
 }
 
 .travel-whisper {
-     margin: 14px auto 0;
+     margin: 0.875rem auto 0;
      font-family: var(--font-serif);
      font-style: italic;
      font-size: 0.94rem;
@@ -2177,129 +2204,6 @@ body {
      line-height: 1.26;
 }
 
-.rsvp-seal-header .chapter-lead {
-     font-size: 0.84rem;
-}
-
-.rsvp-form-card {
-     background: var(--glass-surface);
-     backdrop-filter: blur(6px) saturate(135%);
-     -webkit-backdrop-filter: blur(6px) saturate(135%);
-     border: 1px solid var(--glass-edge);
-     border-radius: 16px;
-     padding: 15px 16px;
-     box-shadow:
-          0 10px 26px rgba(4, 7, 3, 0.34),
-          inset 0 1px 0 var(--glass-specular);
-}
-
-@media (min-width: 640px) {
-     .rsvp-form-card {
-          padding: 18px 22px;
-     }
-}
-
-.rsvp-stack {
-     display: flex;
-     flex-direction: column;
-     gap: 10px;
-}
-
-.rsvp-row-two {
-     display: grid;
-     grid-template-columns: 1fr;
-     gap: 10px;
-}
-
-@media (min-width: 520px) {
-     .rsvp-row-two {
-          grid-template-columns: 1.45fr 1fr;
-     }
-}
-
-.field-label {
-     display: block;
-     font-size: 0.74rem;
-     font-weight: 600;
-     color: var(--ink-espresso);
-     margin-bottom: 4px;
-}
-
-.field-input {
-     width: 100%;
-     padding: 9px 12px;
-     border-radius: 10px;
-     background-color: var(--glass-cell);
-     color: var(--ink-espresso);
-     border: 1px solid var(--border-input);
-     font-family: var(--font-sans);
-     font-size: 16px; /* iOS Safari zooms in on focus below 16px */
-     transition:
-          border-color 0.2s ease,
-          box-shadow 0.2s ease,
-          background-color 0.2s ease;
-}
-
-.field-input::placeholder {
-     color: var(--ink-placeholder);
-}
-
-.field-input option {
-     background-color: var(--bg-cotton);
-     color: var(--ink-espresso);
-}
-
-.field-input:focus {
-     outline: none;
-     background-color: var(--bg-surface);
-     border-color: var(--kasavu-gold);
-     box-shadow: 0 0 0 3px var(--focus-ring);
-}
-
-.rsvp-submit {
-     width: 100%;
-     padding: 11px 16px;
-     border: none;
-     border-radius: 12px;
-     background-color: var(--btn-primary-bg);
-     color: var(--btn-primary-fg);
-     font-family: var(--font-sans);
-     font-size: 0.92rem;
-     font-weight: 600;
-     letter-spacing: 0.04em;
-     cursor: pointer;
-     margin-top: 2px;
-     box-shadow: 0 4px 14px var(--btn-shadow);
-     transition:
-          background-color 0.2s ease,
-          transform 0.15s ease;
-}
-
-.rsvp-submit:hover {
-     background-color: var(--btn-primary-hover);
-}
-
-.rsvp-submit:active {
-     transform: scale(0.99);
-}
-
-.rsvp-receipt {
-     display: none;
-     background: var(--glass-surface);
-     border: 1.5px solid var(--kasavu-gold);
-     border-radius: 16px;
-     padding: 24px 20px;
-     text-align: center;
-     box-shadow:
-          0 10px 28px rgba(4, 7, 3, 0.36),
-          inset 0 1px 0 var(--glass-specular);
-}
-
-.rsvp-receipt.is-visible {
-     display: block;
-     animation: cardAppearPop 0.5s cubic-bezier(0.22, 1, 0.36, 1)
-          forwards;
-}
 
 @keyframes cardAppearPop {
      from {
@@ -2312,31 +2216,6 @@ body {
      }
 }
 
-.receipt-badge {
-     width: 44px;
-     height: 44px;
-     border-radius: 50%;
-     background-color: var(--btn-primary-bg);
-     color: var(--btn-primary-fg);
-     display: inline-flex;
-     align-items: center;
-     justify-content: center;
-     font-size: 1.2rem;
-     font-weight: 700;
-     margin-bottom: 10px;
-}
-
-.receipt-edit-btn {
-     background: none;
-     border: none;
-     color: var(--kasavu-gold-deep);
-     font-family: var(--font-sans);
-     font-size: 0.8rem;
-     font-weight: 600;
-     text-decoration: underline;
-     cursor: pointer;
-     margin-top: 14px;
-}
 
 /* ==========================================================================
            10B. RSVP CARD -> ORIGAMI BIRD FLIGHT -> THANK YOU ENDING (#rsvp)
@@ -2411,11 +2290,11 @@ body {
 }
 
 .farewell-signoff {
-     display: inline-block;
-     font-size: 0.72rem;
-     font-weight: 700;
-     letter-spacing: 0.18em;
-     text-transform: uppercase;
+     display: flex;
+     flex-direction: column;
+     align-items: center;
+     gap: 0.2rem;
+     margin: 0;
      color: var(--kasavu-gold-deep);
 }
 
@@ -2438,11 +2317,14 @@ body {
      border: 1px solid var(--glass-edge);
      border-radius: 20px;
      box-shadow: var(--glass-shadow);
-     opacity: 0;
-     transform: scale(0.97);
      transition:
           opacity 0.65s ease,
           transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.js .farewell-after {
+     opacity: 0;
+     transform: scale(0.97);
 }
 
 .farewell-chapter.is-flown .farewell-after {
@@ -2487,7 +2369,7 @@ body {
      transform: translate(-50%, -50%);
 }
 
-.origami-bird-mover {
+.js .origami-bird-mover {
      opacity: 0;
      transform: scale(0.55) rotate(8deg);
      transition:
@@ -2512,7 +2394,7 @@ body {
      display: block;
      width: 118px;
      height: 98px;
-     filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.36));
+     filter: drop-shadow(0 10px 22px var(--shadow-36));
      overflow: visible;
 }
 
@@ -2658,8 +2540,9 @@ body {
      }
      /* Album page on a phone: breathing room + one page height for every chapter */
      :root {
-          --page-top: max(28px, calc(env(safe-area-inset-top) + 14px));
-          --page-bottom: calc(72px + env(safe-area-inset-bottom));
+          /* the spacers shrink with the screen's height too: 28/72px at 800px tall, less on short phones */
+          --page-top: max(clamp(18px, 3.5svh, 28px), calc(env(safe-area-inset-top) + 14px));
+          --page-bottom: calc(clamp(52px, 9svh, 72px) + env(safe-area-inset-bottom));
           --page-min: calc(100svh - var(--page-top) - var(--page-bottom));
      }
      .album-chapter {
@@ -2679,8 +2562,7 @@ body {
           border-radius: 16px;
      }
      .wedding-datetime-card,
-     .countdown-card,
-     .rsvp-form-card {
+     .countdown-card {
           padding: 13px 12px;
      }
      .editorial-sheet.story-bumble-sheet {
@@ -2773,7 +2655,6 @@ body {
      /* Boxes inside boxes read as clutter at phone width: use hairline dividers */
      .album-chapter .wedding-datetime-card,
      .album-chapter .countdown-card,
-     .album-chapter .rsvp-form-card,
      .album-chapter .travel-pillar {
           background: none;
           -webkit-backdrop-filter: none;
@@ -2782,7 +2663,7 @@ body {
           border-top: 1px solid var(--accent-soft-30);
           border-radius: 0;
           box-shadow: none;
-          padding: 16px 2px 6px;
+          padding: 1rem 2px 0.375rem;
      }
      .album-chapter .countdown-cell {
           background: none;
@@ -2809,7 +2690,7 @@ body {
           bottom: 12px;
      }
      .palette-menu {
-          width: min(296px, calc(100vw - 24px));
+          width: min(296px, calc(100dvw - 24px));
      }
 }
 
@@ -2869,8 +2750,6 @@ body {
 .palette-menu-title {
      font-size: 0.64rem;
      font-weight: 700;
-     letter-spacing: 0.18em;
-     text-transform: uppercase;
      color: var(--kasavu-gold-deep);
 }
 
@@ -2927,7 +2806,7 @@ body {
      height: 14px;
      border-radius: 50%;
      border: 1.5px solid var(--ink-primary);
-     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+     box-shadow: 0 1px 2px var(--shadow-22);
 }
 
 .palette-swatch-dot + .palette-swatch-dot {
@@ -2944,14 +2823,14 @@ body {
      font-size: 0.78rem;
      font-weight: 600;
      color: var(--ink-espresso);
-     line-height: 1.25;
+     line-height: 1.35;
 }
 
 .palette-option-desc {
      display: block;
      font-size: 0.66rem;
      color: var(--ink-muted);
-     line-height: 1.25;
+     line-height: 1.35;
      white-space: nowrap;
      overflow: hidden;
      text-overflow: ellipsis;
@@ -2983,7 +2862,7 @@ body {
      font-size: 0.72rem;
      font-weight: 700;
      cursor: pointer;
-     box-shadow: 0 8px 22px rgba(24, 24, 20, 0.18);
+     box-shadow: 0 8px 22px var(--shadow-warm-18);
      backdrop-filter: blur(10px);
      -webkit-backdrop-filter: blur(10px);
      transition:
@@ -3004,8 +2883,6 @@ body {
      display: block;
      font-size: 0.59rem;
      font-weight: 700;
-     letter-spacing: 0.16em;
-     text-transform: uppercase;
      color: var(--ink-muted);
      padding: 6px 8px 4px;
 }
@@ -3113,8 +2990,7 @@ body {
 .edge-fill {
      position: absolute;
      transition:
-          width 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-          height 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
           box-shadow 0.45s ease;
 }
 
@@ -3134,7 +3010,9 @@ body {
      top: 0;
      right: 0;
      width: 3px;
-     height: 0%;
+     height: 100%;
+     transform: scaleY(0);
+     transform-origin: top;
      background: linear-gradient(
           180deg,
           var(--kasavu-gold),
@@ -3146,7 +3024,9 @@ body {
      bottom: 0;
      right: 0;
      height: 3px;
-     width: 0%;
+     width: 100%;
+     transform: scaleX(0);
+     transform-origin: right;
      background: linear-gradient(
           270deg,
           var(--kasavu-gold),
@@ -3158,7 +3038,9 @@ body {
      bottom: 0;
      left: 0;
      width: 3px;
-     height: 0%;
+     height: 100%;
+     transform: scaleY(0);
+     transform-origin: bottom;
      background: linear-gradient(
           0deg,
           var(--kasavu-gold),
@@ -3251,7 +3133,6 @@ html[data-layout="story"] .linen-cover {
 html[data-layout="story"] .open-album-btn {
      margin-top: 10px !important;
      padding: 9px 22px !important;
-     letter-spacing: 0.18em !important;
      font-size: 0.76rem !important;
 }
 
@@ -3286,8 +3167,6 @@ html[data-layout="story"] .open-album-btn {
      font-family: var(--font-sans);
      font-size: 0.72rem;
      font-weight: 600;
-     letter-spacing: 0.22em;
-     text-transform: uppercase;
      color: var(--kasavu-gold);
 }
 
@@ -3337,7 +3216,6 @@ html[data-layout="story"] .open-album-btn {
 .verse-ornament-top {
      font-size: 0.85rem;
      color: var(--kasavu-gold);
-     letter-spacing: 0.3em;
      margin-bottom: 12px;
      opacity: 0.85;
 }
@@ -3397,10 +3275,7 @@ html[data-layout="story"] .open-album-btn {
      line-height: 1;
      display: inline-block;
      position: relative;
-     background: linear-gradient(135deg, var(--ink-primary) 10%, var(--kasavu-gold) 65%, var(--kasavu-gold-deep) 100%);
-     -webkit-background-clip: text;
-     -webkit-text-fill-color: transparent;
-     filter: drop-shadow(0 2px 10px var(--card-shadow-accent, rgba(212, 180, 106, 0.25)));
+     filter: drop-shadow(0 2px 10px var(--card-shadow-accent, var(--gold-25)));
      transform: scale(1);
      transition: transform 0.4s ease, filter 0.4s ease;
 }
@@ -3426,8 +3301,6 @@ html[data-layout="story"] .open-album-btn {
      font-family: var(--font-sans);
      font-size: 0.72rem;
      font-weight: 600;
-     letter-spacing: 0.22em;
-     text-transform: uppercase;
      color: var(--kasavu-gold);
      margin-top: 16px;
      font-style: normal;
@@ -3450,8 +3323,6 @@ html[data-layout="story"] .open-album-btn {
 .verse-tap-hint {
      font-family: var(--font-sans);
      font-size: 0.64rem;
-     letter-spacing: 0.16em;
-     text-transform: uppercase;
      color: var(--ink-muted);
      opacity: 0.6;
      margin-top: 10px;
@@ -3475,8 +3346,6 @@ html[data-layout="story"] .open-album-btn {
      font-family: var(--font-sans);
      font-size: 0.74rem;
      font-weight: 500;
-     letter-spacing: 0.18em;
-     text-transform: uppercase;
      color: var(--ink-soft);
 }
 
@@ -3503,7 +3372,7 @@ html[data-layout="story"] .cover-verse-presentation {
    ========================================================================== */
 #cover.cover-chapter,
 html[data-layout="story"] #cover.cover-chapter {
-     overflow: hidden !important;
+     overflow: clip !important;
      overflow-y: hidden !important;
      height: 100% !important;
      height: 100svh !important;
@@ -3536,7 +3405,7 @@ html[data-layout="story"] #cover .album-book-stage {
      display: flex !important;
      flex-direction: column !important;
      margin: 0 auto !important;
-     overflow: hidden !important;
+     overflow: clip !important;
 }
 
 #cover .album-cover-leaf,
@@ -3545,7 +3414,7 @@ html[data-layout="story"] #cover .album-cover-leaf {
      width: 100% !important;
      display: flex !important;
      flex-direction: column !important;
-     overflow: hidden !important;
+     overflow: clip !important;
 }
 
 #cover .cover-verse-presentation,
@@ -3554,7 +3423,7 @@ html[data-layout="story"] #cover .cover-verse-presentation {
      min-height: 0 !important;
      max-height: 100svh !important;
      max-height: 100dvh !important;
-     overflow: hidden !important;
+     overflow: clip !important;
      box-sizing: border-box !important;
      padding: max(20px, calc(env(safe-area-inset-top) + 16px)) 20px max(24px, calc(env(safe-area-inset-bottom) + 18px)) !important;
      display: flex !important;
@@ -3591,7 +3460,7 @@ html[data-layout="story"] #cover .cover-verse-presentation {
      min-height: 0 !important;
      max-height: 100svh !important;
      max-height: 100dvh !important;
-     overflow: hidden !important;
+     overflow: clip !important;
      box-sizing: border-box !important;
      padding: max(18px, calc(env(safe-area-inset-top) + 10px)) 20px max(20px, calc(env(safe-area-inset-bottom) + 12px)) !important;
      display: flex !important;
@@ -3608,7 +3477,6 @@ html[data-layout="story"] #cover .cover-verse-presentation {
 
 .cover-eyebrow {
      font-size: 0.68rem !important;
-     letter-spacing: 0.2em !important;
 }
 
 .cover-names {
@@ -3658,7 +3526,6 @@ html[data-layout="story"] #cover .cover-verse-presentation {
 .verse-citation {
      margin-top: 8px !important;
      font-size: 0.68rem !important;
-     letter-spacing: 0.2em !important;
 }
 
 .cover-footer {
@@ -3669,7 +3536,6 @@ html[data-layout="story"] #cover .cover-verse-presentation {
 .cover-venue {
      margin: 0 !important;
      font-size: 0.7rem !important;
-     letter-spacing: 0.16em !important;
 }
 
 .open-album-btn {
@@ -3734,7 +3600,7 @@ html[data-layout="story"] #cover .cover-verse-presentation {
      align-items: center !important;
      padding: 0 !important;
      margin: 0 !important;
-     overflow: hidden !important;
+     overflow: clip !important;
      background: transparent !important;
      box-shadow: none !important;
      border: none !important;
@@ -3767,8 +3633,6 @@ html[data-layout="story"] #cover .cover-verse-presentation {
      font-family: var(--font-sans);
      font-size: 0.72rem;
      font-weight: 600;
-     letter-spacing: 0.22em;
-     text-transform: uppercase;
      color: var(--kasavu-gold);
 }
 
@@ -3866,15 +3730,15 @@ html[data-layout="story"] #cover .cover-verse-presentation {
      display: inline-flex;
      align-items: center;
      justify-content: center;
-     background: #e6be50;
-     color: #172110;
+     background: var(--love-pill-bg);
+     color: var(--love-pill-ink);
      font-family: var(--font-serif);
      font-style: italic;
      font-weight: 700;
      font-size: clamp(1.35rem, 4.2vw, 1.78rem);
      padding: 2px 20px 4px 20px;
      border-radius: 8px;
-     box-shadow: 0 3px 14px rgba(230, 190, 80, 0.45);
+     box-shadow: 0 3px 14px var(--love-gold-45);
      letter-spacing: 0.02em;
      line-height: 1.1;
      transform: translateY(0);
@@ -3891,7 +3755,7 @@ html[data-layout="story"] #cover .cover-verse-presentation {
      }
      35% {
           transform: scale(1.12);
-          box-shadow: 0 4px 20px rgba(230, 190, 80, 0.7);
+          box-shadow: 0 4px 20px var(--love-gold-70);
      }
      100% {
           transform: scale(1);
@@ -3909,8 +3773,6 @@ html[data-layout="story"] #cover .cover-verse-presentation {
      font-family: var(--font-sans);
      font-size: 0.72rem;
      font-weight: 600;
-     letter-spacing: 0.22em;
-     text-transform: uppercase;
      color: var(--ink-soft);
      font-style: normal;
      transition: opacity 0.24s ease, transform 0.24s ease;
@@ -3951,8 +3813,6 @@ html[data-layout="story"] #cover .cover-verse-presentation {
      font-family: var(--font-sans);
      font-size: 0.74rem;
      font-weight: 500;
-     letter-spacing: 0.18em;
-     text-transform: uppercase;
      color: var(--ink-soft);
 }
 
@@ -3961,15 +3821,19 @@ html[data-layout="story"] #cover .cover-verse-presentation {
      padding: 9px 24px !important;
      font-family: var(--font-sans);
      font-size: 0.76rem !important;
-     letter-spacing: 0.18em !important;
      font-weight: 600;
      text-decoration: none;
      border-radius: 999px;
      border: 1px solid var(--border-gold);
      background: var(--kasavu-gold-tint);
      color: var(--ink-primary);
-     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-     transition: all 0.2s ease;
+     box-shadow: 0 2px 8px var(--shadow-20);
+     transition:
+          transform 0.2s ease,
+          background-color 0.2s ease,
+          border-color 0.2s ease,
+          color 0.2s ease,
+          box-shadow 0.2s ease;
 }
 
 .open-album-btn:active {
@@ -3980,8 +3844,7 @@ html[data-layout="story"] #cover .cover-verse-presentation {
 /* ==========================================================================
    17. STRIP CARD STYLING FROM THANK YOU / FAREWELL SCREEN
    ========================================================================== */
-html[data-layout="story"] .farewell-after,
-html[data-layout="story"] .rsvp-receipt {
+html[data-layout="story"] .farewell-after {
      background: transparent !important;
      backdrop-filter: none !important;
      -webkit-backdrop-filter: none !important;
@@ -4001,7 +3864,8 @@ html[data-layout="story"] .farewell-after-actions {
      padding-top: 0 !important;
 }
 
-html[data-layout="story"] .farewell-after-actions .next-chapter-link {
+html[data-layout="story"] .farewell-after-actions .next-chapter-link,
+html[data-layout="story"] .album-colophon .next-chapter-link {
      display: inline-block !important;
      padding: 8px 22px !important;
      border-radius: 999px !important;
@@ -4012,13 +3876,11 @@ html[data-layout="story"] .farewell-after-actions .next-chapter-link {
      font-size: 0.76rem !important;
      font-weight: 600 !important;
      text-decoration: none !important;
-     letter-spacing: 0.08em !important;
-     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+     box-shadow: 0 2px 8px var(--shadow-20) !important;
 }
 
 @media (max-width: 768px) {
-     .farewell-after,
-     .rsvp-receipt {
+     .farewell-after {
           background: transparent !important;
           backdrop-filter: none !important;
           -webkit-backdrop-filter: none !important;
@@ -4046,8 +3908,7 @@ html[data-layout="story"] .farewell-after-actions .next-chapter-link {
           font-size: 0.76rem;
           font-weight: 600;
           text-decoration: none;
-          letter-spacing: 0.08em;
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+          box-shadow: 0 2px 8px var(--shadow-20);
      }
 }
 
@@ -4147,13 +4008,12 @@ html[data-layout="story"] #invitation .wedding-datetime-card {
      backdrop-filter: blur(6px) saturate(135%) !important;
      -webkit-backdrop-filter: blur(6px) saturate(135%) !important;
      border: 1px solid var(--border-gold) !important;
-     box-shadow: 0 10px 24px rgba(4, 7, 3, 0.28) !important;
+     box-shadow: 0 10px 24px var(--shadow-olive-28) !important;
 }
 
 html[data-layout="story"] #invitation .wedding-dt-eyebrow {
      font-size: 0.66rem !important;
      margin-bottom: 6px !important;
-     letter-spacing: 0.2em !important;
 }
 
 html[data-layout="story"] #invitation .wedding-dt-lockup {
@@ -4172,7 +4032,6 @@ html[data-layout="story"] #invitation .wedding-dt-center strong {
 
 html[data-layout="story"] #invitation .wedding-dt-side {
      font-size: 0.8rem !important;
-     letter-spacing: 0.18em !important;
 }
 
 html[data-layout="story"] #invitation .wedding-dt-times {
@@ -4195,12 +4054,11 @@ html[data-layout="story"] #invitation .countdown-card {
      backdrop-filter: blur(6px) saturate(135%) !important;
      -webkit-backdrop-filter: blur(6px) saturate(135%) !important;
      border: 1px solid var(--border-gold) !important;
-     box-shadow: 0 10px 24px rgba(4, 7, 3, 0.28) !important;
+     box-shadow: 0 10px 24px var(--shadow-olive-28) !important;
 }
 
 html[data-layout="story"] #invitation .countdown-title {
      font-size: 0.65rem !important;
-     letter-spacing: 0.16em !important;
      margin-bottom: 8px !important;
 }
 
@@ -4215,7 +4073,6 @@ html[data-layout="story"] #invitation .countdown-num {
 
 html[data-layout="story"] #invitation .countdown-unit {
      font-size: 0.66rem !important;
-     letter-spacing: 0.14em !important;
 }
 
 /* ==========================================================================
@@ -4308,42 +4165,42 @@ html[data-layout="story"] #invitation .countdown-unit {
      justify-content: center;
      gap: 0.6rem;
      padding: 0.65rem 1.35rem;
-     background: rgba(18, 30, 22, 0.72);
-     border: 1px solid rgba(212, 169, 86, 0.38);
+     background: var(--olive-scrim-72);
+     border: 1px solid var(--gold-warm-38);
      border-radius: 999px;
-     color: #e6ca65;
+     color: var(--advance-gold);
      font-family: var(--font-body, inherit);
      font-size: 0.75rem;
      font-weight: 500;
-     letter-spacing: 0.12em;
-     text-transform: uppercase;
      cursor: pointer;
      backdrop-filter: blur(10px);
      -webkit-backdrop-filter: blur(10px);
-     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
-     transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+     box-shadow: 0 4px 16px var(--shadow-28);
+     transition-property: transform, background-color, border-color, color, box-shadow;
+     transition-duration: 0.24s;
+     transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
      user-select: none;
      -webkit-tap-highlight-color: transparent;
 }
 
 .chapter-advance-btn:hover {
-     background: rgba(212, 169, 86, 0.16);
-     border-color: rgba(212, 169, 86, 0.85);
-     color: #fffdf5;
+     background: var(--gold-warm-16);
+     border-color: var(--gold-warm-85);
+     color: var(--advance-hover-ink);
      transform: translateY(-2px);
-     box-shadow: 0 6px 20px rgba(212, 169, 86, 0.24);
+     box-shadow: 0 6px 20px var(--gold-warm-24);
 }
 
 .chapter-advance-btn:active {
      transform: translateY(0);
-     background: rgba(212, 169, 86, 0.24);
+     background: var(--gold-warm-24);
 }
 
 .advance-btn-arrow {
      display: inline-block;
      font-size: 0.85rem;
      line-height: 1;
-     color: #e6ca65;
+     color: var(--advance-gold);
      transition: transform 0.2s ease;
      animation: softNudgeDown 2.2s infinite ease-in-out;
 }
@@ -4396,15 +4253,18 @@ html[data-layout="story"] #invitation .countdown-unit {
    screen, so it scrolled and vertical swipes stopped changing chapter reliably. Match the spacers. */
 @media (max-width: 560px) {
      html[data-layout="story"] #story::before,
-     html[data-layout="story"] #schedule::before {
+     html[data-layout="story"] #schedule::before,
+     html[data-layout="story"] #rsvp:not(.is-flown)::before {
           flex-basis: var(--page-top) !important;
      }
      html[data-layout="story"] #story::after,
-     html[data-layout="story"] #schedule::after {
+     html[data-layout="story"] #schedule::after,
+     html[data-layout="story"] #rsvp:not(.is-flown)::after {
           flex-basis: var(--page-bottom) !important;
      }
      /* schedule also overflowed by a few dozen px; trim its sheet's vertical padding */
-     html[data-layout="story"] #schedule-sheet {
+     html[data-layout="story"] #schedule-sheet,
+     html[data-layout="story"] #rsvp .farewell-sheet {
           padding-top: 8px !important;
           padding-bottom: 8px !important;
      }
@@ -4593,7 +4453,7 @@ html[data-layout="story"] .editorial-sheet.programme-sheet {
 }
 
 /* One reveal when the chapter opens: the two days settle in, one after the other */
-.programme-day {
+.js .programme-day {
      opacity: 0;
      transform: translateY(10px);
      transition:
@@ -4608,7 +4468,7 @@ html[data-layout="story"] .editorial-sheet.programme-sheet {
      transition-delay: 0.15s;
 }
 @media (prefers-reduced-motion: reduce) {
-     .programme-day {
+     .js .programme-day {
           opacity: 1;
           transform: none;
           transition: none;
@@ -4622,10 +4482,21 @@ html[data-layout="story"] .editorial-sheet.programme-sheet {
    over the older per-chapter overrides (several of which use !important).
    ========================================================================== */
 :root {
+     /* eight roles; every size on the page is one of these (or a figure: day numbers, countdown) */
      --type-hero: clamp(2.6rem, 11vw, 3.4rem);
      --type-title: clamp(2.05rem, 8.4vw, 2.4rem);
      --type-section: 1.375rem;
-     --type-label: 0.72rem;
+     --type-lede: 1.4rem;
+     --type-serif: 1.15rem;
+     --type-meta: 0.9375rem;
+     --type-label: 0.8125rem;
+}
+
+/* Phones: rem scales with the screen's width AND height, so a short phone (375x667, 360x640)
+   gets the same composition a little smaller instead of a chapter that scrolls.
+   100% at 375px wide and 800px tall; never below 84% (iPhone SE 1st gen). */
+html[data-layout="story"] {
+     font-size: clamp(84%, min(1.078svh + 0.461rem, 3.636vw + 0.148rem), 100%);
 }
 
 /* Hero: the couple's names on the cover */
@@ -4666,6 +4537,7 @@ html[data-layout="story"] #invitation .invite-names-short,
      font-size: var(--type-section) !important;
      font-weight: 600 !important;
      line-height: 1.15 !important;
+     text-wrap: balance;
 }
 
 /* Small gold labels: one style everywhere */
@@ -4678,8 +4550,6 @@ html[data-layout="story"] #invitation .countdown-title {
      font-family: var(--font-sans) !important;
      font-size: var(--type-label) !important;
      font-weight: 700 !important;
-     letter-spacing: 0.16em !important;
-     text-transform: uppercase;
      color: var(--kasavu-gold-deep) !important;
 }
 
@@ -4704,7 +4574,7 @@ html[data-layout="story"] #invitation .invite-line {
 }
 #invitation .invite-names-full .invite-parents,
 html[data-layout="story"] #invitation .invite-names-full .invite-parents {
-     font-size: 1rem !important; /* 16px keeps both parents' lines to two lines on a 375px phone */
+     font-size: var(--type-serif) !important; /* parents break at "&" onto three lines, so they can sit at the serif size */
      line-height: 1.4 !important;
      margin-top: 0.3rem !important;
      text-wrap: balance;
@@ -4719,4 +4589,139 @@ html[data-layout="story"] #invitation .invite-names-full .invite-parents {
 html[data-layout="story"] .farewell-copy {
      font-size: 1.4rem !important;
      line-height: 1.45 !important;
+}
+
+
+/* ---- Role scale applied to every text role (ids in the prefix outrank the older per-chapter overrides) ---- */
+
+/* Serif reading lines: cover verse, weekday, travel lines, colophon (Cormorant needs 18px to read) */
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .verse-part,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .programme-weekday,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .travel-subline,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .travel-whisper,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .colophon-line {
+     font-size: var(--type-serif) !important;
+}
+
+/* Section titles, including the story card titles */
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .bumble-photo-title {
+     font-size: var(--type-section) !important;
+}
+
+/* Sans meta: places, the story intro line, the wedding time line, chat bubbles, menu options */
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .programme-place,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .travel-stop-place,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .bumble-intro-sub,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .wedding-dt-times,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .wedding-dt-times *,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .cloud-text,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .palette-option-name {
+     font-size: var(--type-meta) !important;
+}
+
+/* Labels, links and controls: one step under meta, never under 13px at full scale */
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .cover-eyebrow,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .chapter-eyebrow,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .wedding-dt-eyebrow,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .countdown-title,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .verse-citation,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .cover-venue,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .open-album-btn,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .open-album-btn span,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .wedding-dt-side,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .wedding-dt-center small,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .countdown-unit,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .programme-time,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .programme-link,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .travel-stop-time,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .bumble-intro-hint,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .bumble-chip,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .farewell-signoff,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .next-chapter-link,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .chapter-advance-btn,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .palette-menu-title,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .palette-section-label,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) .palette-option-desc,
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp, #palette-switcher) [id$="-toggle-label"] {
+     font-size: var(--type-label) !important;
+}
+
+
+/* Labels sit quiet at 500 so the date numeral and headings carry the weight; 600+ stays for buttons and titles */
+html:root :is(#cover, #invitation, #schedule, #story, #travel, #rsvp) :is(.wedding-dt-eyebrow, .wedding-dt-side, .wedding-dt-center small, .countdown-title, .bumble-intro-hint, .cover-venue, .verse-citation) {
+     font-weight: 500 !important;
+}
+
+html:root #invitation .wedding-dt-times strong {
+     font-weight: 600 !important;
+}
+
+/* The citation is a reference, not information: muted so the date and place read first */
+html:root #cover .verse-citation {
+     color: var(--ink-muted) !important;
+}
+
+/* The date is the first fact on the cover: one step above the place */
+html:root #cover .cover-venue {
+     display: flex;
+     flex-direction: column;
+     align-items: center;
+     gap: 0.15rem;
+}
+
+html:root #cover .cover-date {
+     font-size: var(--type-meta);
+     font-weight: 600;
+     color: var(--ink-primary);
+}
+
+html:root #schedule .programme-title {
+     text-wrap: balance;
+}
+
+/* Room between the page title and the first day, so the numeral doesn't crowd the heading */
+html:root #schedule .programme-heading {
+     margin-bottom: clamp(0.9rem, calc(4.6svh - 15.5px), 1.6rem) !important;
+}
+
+/* The date and countdown cards fill the invitation column instead of shrinking to their text */
+html:root #invitation .invitation-details-reveal {
+     align-self: stretch;
+}
+
+html:root #invitation :is(.wedding-datetime-card, .countdown-card) {
+     width: 100%;
+     box-sizing: border-box;
+}
+
+/* The letter signs off the same way as the Thank You card */
+html:root #rsvp .colophon-line {
+     font-style: italic;
+     font-weight: 500 !important;
+     letter-spacing: 0 !important;
+}
+
+/* Sign-off reads as the couple signing the letter: the letter's own italic serif, a step under the message; the date sits beneath in the label size */
+html:root #rsvp .farewell-names {
+     font-family: var(--font-serif);
+     font-style: italic;
+     font-weight: 500;
+     font-size: var(--type-serif);
+     color: var(--ink-primary);
+}
+
+html:root #rsvp .farewell-date {
+     font-weight: 500;
+}
+
+/* without scripting, alternate and decorative layers stay out of the way */
+html:not(.js) .invite-names-short,
+html:not(.js) .origami-bird-mover {
+     display: none;
+}
+
+
+button:disabled {
+     opacity: 0.5;
+     cursor: not-allowed;
 }
