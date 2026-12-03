@@ -537,6 +537,21 @@ var activeSlideIndex = 0;
 var rsvpOrigamiStarted = false;
 var rsvpOrigamiCompleted = false;
 
+function updateAmbientChapter(slideIdx, slides) {
+     var world = document.querySelector(".album-world");
+     if (!world) return;
+     var list = slides || document.querySelectorAll(".album-chapter");
+     var slide = list[slideIdx];
+     if (!slide || !slide.id) return;
+     var chapter =
+          slide.id === "rsvp" && rsvpOrigamiCompleted
+               ? "farewell"
+               : slide.id;
+     if (world.getAttribute("data-chapter") !== chapter) {
+          world.setAttribute("data-chapter", chapter);
+     }
+}
+
 function updateScrollProgress(slideIdx) {
      var slides = document.querySelectorAll(".album-chapter");
      var total = slides.length;
@@ -544,6 +559,7 @@ function updateScrollProgress(slideIdx) {
           typeof slideIdx === "number"
                ? slideIdx
                : activeSlideIndex;
+     updateAmbientChapter(idx, slides);
      var ratio =
           total > 0
                ? idx >= total - 1 && rsvpOrigamiCompleted
