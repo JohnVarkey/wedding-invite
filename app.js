@@ -2509,7 +2509,7 @@ var musicActuallyPlaying = false;
 var musicAwaitingGesture = false;
 var musicUnavailable = false;
 
-var MUSIC_BASE_GAIN = 0.72;
+var MUSIC_BASE_GAIN = 0.15;
 var MUSIC_FADE_CURVE_STEPS = 64;
 var musicFadeInCurve = null;
 var musicFadeOutCurve = null;
