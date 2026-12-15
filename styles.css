@@ -4401,13 +4401,13 @@ html[data-layout="story"] #invitation .invite-line {
 }
 
 html[data-layout="story"] #invitation .invite-names-short {
-     font-size: clamp(2.1rem, 6.2vw, 2.9rem) !important;
-     margin: 8px 0 6px 0 !important;
-     line-height: 1.15 !important;
+     font-size: clamp(2.35rem, 9.4vw, 2.85rem) !important;
+     margin: 0.45rem 0 0.35rem !important;
+     line-height: 1.1 !important;
 }
 
 html[data-layout="story"] #invitation .lotus-divider {
-     margin: 12px auto !important;
+     margin: 14px auto !important;
 }
 
 html[data-layout="story"] #invitation .lotus-divider svg {
@@ -4415,10 +4415,10 @@ html[data-layout="story"] #invitation .lotus-divider svg {
      height: 20px !important;
 }
 
-/* Elegant framed cards with subtle gold hairline & soft glass tint */
+/* Single framed centerpiece for the date; countdown stays open & airy below */
 html[data-layout="story"] #invitation .wedding-datetime-card {
-     margin-top: 14px !important;
-     padding: 14px 18px !important;
+     margin-top: 12px !important;
+     padding: 18px 20px 16px !important;
      border-radius: 16px !important;
      width: 100% !important;
      max-width: 420px !important;
@@ -4433,48 +4433,52 @@ html[data-layout="story"] #invitation .wedding-datetime-card {
 
 html[data-layout="story"] #invitation .wedding-dt-eyebrow {
      font-size: 0.66rem !important;
-     margin-bottom: 6px !important;
+     margin-bottom: 10px !important;
 }
 
 html[data-layout="story"] #invitation .wedding-dt-lockup {
-     gap: 16px !important;
-     margin-bottom: 8px !important;
+     gap: 14px !important;
+     margin-bottom: 12px !important;
 }
 
 html[data-layout="story"] #invitation .wedding-dt-center small {
      font-size: 0.72rem !important;
+     margin-bottom: 4px !important;
 }
 
 html[data-layout="story"] #invitation .wedding-dt-center strong {
-     font-size: clamp(1.8rem, 5.2vw, 2.3rem) !important;
-     line-height: 1 !important;
+     font-size: clamp(2.65rem, 9.2vw, 3.2rem) !important;
+     line-height: 0.95 !important;
 }
 
 html[data-layout="story"] #invitation .wedding-dt-side {
      font-size: 0.8rem !important;
+     max-width: 96px !important;
+     border-top-color: var(--accent-soft-18) !important;
+     border-bottom-color: var(--accent-soft-18) !important;
 }
 
 html[data-layout="story"] #invitation .wedding-dt-times {
-     padding-top: 8px !important;
+     padding-top: 10px !important;
      font-size: 0.86rem !important;
      gap: 8px !important;
-     border-top: 1px solid var(--accent-soft-30) !important;
+     border-top: 1px solid var(--accent-soft-18) !important;
 }
 
-/* Elegant countdown card */
+/* Open, borderless countdown below the framed date card */
 html[data-layout="story"] #invitation .countdown-card {
-     margin-top: 12px !important;
-     padding: 12px 16px 10px !important;
-     border-radius: 14px !important;
+     margin-top: 18px !important;
+     padding: 6px 8px 4px !important;
+     border-radius: 0 !important;
      width: 100% !important;
      max-width: 420px !important;
      margin-left: auto !important;
      margin-right: auto !important;
-     background: var(--glass-surface) !important;
-     backdrop-filter: blur(6px) saturate(135%) !important;
-     -webkit-backdrop-filter: blur(6px) saturate(135%) !important;
-     border: 1px solid var(--border-gold) !important;
-     box-shadow: 0 10px 24px var(--shadow-olive-28) !important;
+     background: none !important;
+     backdrop-filter: none !important;
+     -webkit-backdrop-filter: none !important;
+     border: 0 !important;
+     box-shadow: none !important;
 }
 
 html[data-layout="story"] #invitation .countdown-title {
@@ -4483,11 +4487,12 @@ html[data-layout="story"] #invitation .countdown-title {
 }
 
 html[data-layout="story"] #invitation .countdown-cells {
-     gap: 12px 20px !important;
+     gap: 8px 14px !important;
 }
 
 html[data-layout="story"] #invitation .countdown-num {
-     font-size: clamp(1.45rem, 4.4vw, 1.85rem) !important;
+     font-size: clamp(1.35rem, 4.4vw, 1.65rem) !important;
+     font-weight: 600 !important;
      line-height: 1.1 !important;
 }
 
@@ -4723,12 +4728,12 @@ html[data-layout="story"] .farewell-after {
    ========================================================================== */
 .programme-sheet {
      text-align: left;
-     max-width: 30rem;
+     max-width: 24rem;
      margin-inline: auto;
 }
 /* the story layout forces sheets to full width; keep this one a readable column, centred */
 html[data-layout="story"] .editorial-sheet.programme-sheet {
-     max-width: 30rem !important;
+     max-width: 24rem !important;
 }
 
 .programme-heading {
@@ -4737,34 +4742,31 @@ html[data-layout="story"] .editorial-sheet.programme-sheet {
      font-size: clamp(1.9rem, 6vw, 2.3rem);
      line-height: 1.1;
      color: var(--ink-primary);
-     /* two left edges only: heading, day numerals and dividers on the outer one; event text on the inner */
      margin: 0 0 1.1rem;
 }
 
 .programme-day {
-     display: grid;
-     grid-template-columns: 4.1rem 1fr;
-     column-gap: 0.9rem;
-     align-items: start;
+     display: block;
 }
 
 .programme-day + .programme-day {
-     margin-top: 1.1rem;
-     padding-top: 1.1rem;
-     border-top: 1px solid var(--accent-soft-30);
+     margin-top: 1.05rem;
+     padding-top: 1.05rem;
+     border-top: 1px solid var(--accent-soft-18);
 }
 
 .programme-date {
-     display: contents;
+     display: flex;
+     align-items: baseline;
+     gap: 0.65rem;
+     margin: 0 0 0.25rem;
 }
 
 .programme-daynum {
-     grid-column: 1;
-     grid-row: 1 / span 2;
      font-family: var(--font-serif);
      font-weight: 500;
-     font-size: 4.4rem;
-     line-height: 0.8;
+     font-size: 2.55rem;
+     line-height: 0.9;
      font-variant-numeric: lining-nums;
      color: var(--kasavu-gold);
      text-align: left;
@@ -4772,29 +4774,28 @@ html[data-layout="story"] .editorial-sheet.programme-sheet {
 }
 
 .programme-weekday {
-     grid-column: 2;
      font-family: var(--font-serif);
      font-style: italic;
      font-size: 1.15rem;
      line-height: 1.2;
      color: var(--ink-body);
-     margin-bottom: 0.35rem;
+     margin-bottom: 0;
 }
 
 .programme-events {
-     grid-column: 2;
      list-style: none;
      margin: 0;
-     padding: 0;
+     padding: 0 0 0 0.85rem;
+     border-left: 1px solid var(--accent-soft-18);
      display: grid;
-     gap: 0.25rem;
+     gap: 0.35rem;
 }
 
 .programme-event {
      display: block;
-     margin-inline: -0.75rem;
-     padding: 0.55rem 0.75rem 0.6rem;
-     border-radius: 12px;
+     margin-inline: -0.55rem;
+     padding: 0.4rem 0.55rem 0.45rem;
+     border-radius: 10px;
      color: inherit;
      text-decoration: none;
      -webkit-tap-highlight-color: transparent;
@@ -4827,24 +4828,31 @@ html[data-layout="story"] .editorial-sheet.programme-sheet {
 .programme-place {
      font-family: var(--font-sans);
      font-size: 0.88rem;
-     line-height: 1.45;
+     line-height: 1.4;
      color: var(--ink-body);
-     margin: 0 0 0.35rem;
-     max-width: 34ch;
+     margin: 0 0 0.3rem;
+     max-width: none;
 }
 
 .programme-link {
+     display: inline-flex;
+     align-items: center;
+     gap: 0.3em;
      font-family: var(--font-sans);
      font-weight: 600;
      font-size: 0.82rem;
      color: var(--kasavu-gold);
-     text-decoration: underline;
-     text-decoration-thickness: 1px;
-     text-underline-offset: 4px;
-     text-decoration-color: var(--accent-soft-40);
+     text-decoration: none;
      transition:
-          text-decoration-color 0.18s ease,
-          text-decoration-thickness 0.18s ease;
+          color 0.18s ease,
+          transform 0.18s ease;
+}
+
+.programme-link::after {
+     content: "→";
+     font-size: 0.9em;
+     opacity: 0.85;
+     transition: transform 0.18s ease;
 }
 
 @media (hover: hover) {
@@ -4852,8 +4860,10 @@ html[data-layout="story"] .editorial-sheet.programme-sheet {
           color: var(--kasavu-gold-deep);
      }
      .programme-event:hover .programme-link {
-          text-decoration-color: var(--kasavu-gold);
-          text-decoration-thickness: 2px;
+          color: var(--ink-primary);
+     }
+     .programme-event:hover .programme-link::after {
+          transform: translateX(2px);
      }
 }
 
@@ -4948,6 +4958,10 @@ html[data-layout="story"] #invitation .invite-names-short,
 .travel-heading,
 .rsvp-letter-quote {
      margin: 0 0 0.9rem !important;
+}
+
+html[data-layout="story"] #invitation .invite-names-short {
+     font-size: clamp(2.35rem, 9.4vw, 2.85rem) !important;
 }
 
 /* Section titles inside a chapter */
