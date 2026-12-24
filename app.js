@@ -600,6 +600,7 @@ function updateScrollProgress(slideIdx) {
 
 // 3. Through Our Eyes — Bumble-Style Cards & Cloud Pop-ups (#story)
 var advanceFromStoryDeck = null;
+var skipStorySection = null;
 
 function renderStoryPhotobook(animateText) {
      var barsEl = document.getElementById("story-bars");
@@ -735,7 +736,19 @@ function initStoryPhotobook() {
 
      var tapPrev = document.getElementById("story-card-prev") || document.getElementById("story-tap-prev");
      var tapNext = document.getElementById("story-card-next") || document.getElementById("story-tap-next");
+     var skipBtn = document.getElementById("story-skip-btn");
      var stageEl = document.getElementById("story-bumble-stage");
+
+     if (skipBtn) {
+          skipBtn.addEventListener("click", function (e) {
+               e.stopPropagation();
+               if (typeof skipStorySection === "function") {
+                    skipStorySection();
+               } else if (typeof advanceFromStoryDeck === "function") {
+                    advanceFromStoryDeck();
+               }
+          });
+     }
 
      if (tapPrev) {
           tapPrev.addEventListener("click", function () {
@@ -1783,6 +1796,18 @@ function setupDeckNavigation() {
      }
 
      advanceFromStoryDeck = advanceFromCurrentSlide;
+     skipStorySection = function () {
+          var nextIdx = activeSlideIndex + 1;
+          for (var i = 0; i < slides.length; i++) {
+               if (slides[i] && slides[i].id === "story") {
+                    nextIdx = i + 1;
+                    break;
+               }
+          }
+          if (nextIdx < slides.length) {
+               goToSlide(nextIdx, false);
+          }
+     };
      syncMoviePlayback = scheduleMovieStep;
 
      toggleMovieAutoPlay = function () {
@@ -3456,8 +3481,283 @@ function initCoverVerseAnimation() {
      scheduleNextCoverVerse();
 }
 
+function initTwilightBackdrop() {
+     var canvas = document.getElementById("ambient-twilight-canvas");
+     if (!canvas || !canvas.getContext) return;
+     var ctx = canvas.getContext("2d");
+     var world = document.querySelector(".album-world");
+     var prefersReduced =
+          window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+     var width = 0;
+     var height = 0;
+     var dpr = 1;
+     var rafId = 0;
+     var lastTime = 0;
+     var elapsed = 0;
+
+     var stars = [];
+     var shootingStar = null;
+     var nextShootIn = 3.2;
+
+     // Time-lapse "next night" warp state when switching chapters
+     var warp = 0; // 0 = calm night, spikes to 1.0 on chapter change and decays smoothly
+     var skyAngle = 0;
+     var lastChapter = (world && world.getAttribute("data-chapter")) || "cover";
+
+     var chapterOrder = { cover: 0, invitation: 1, schedule: 2, story: 3, rsvp: 4, farewell: 5 };
+     var warpDir = 1; // +1 forward night sweep, -1 rewind
+
+     var chapterMoods = {
+          cover: { horizon: 0.78, stars: 1.0, glow: 0.9 },
+          invitation: { horizon: 0.76, stars: 0.95, glow: 1.0 },
+          schedule: { horizon: 0.78, stars: 0.98, glow: 0.75 },
+          story: { horizon: 0.80, stars: 0.42, glow: 0.28 },
+          rsvp: { horizon: 0.77, stars: 1.0, glow: 0.85 },
+          farewell: { horizon: 0.74, stars: 1.0, glow: 1.1 },
+     };
+
+     var current = { horizon: 0.78, stars: 1.0, glow: 0.9 };
+
+     function triggerNightTransition(newChapter) {
+          if (newChapter === lastChapter) return;
+          var oldIdx = chapterOrder[lastChapter] || 0;
+          var newIdx = chapterOrder[newChapter] || 0;
+          warpDir = newIdx >= oldIdx ? 1 : -1;
+          lastChapter = newChapter;
+          warp = 1.0;
+          spawnShootingStar();
+     }
+
+     function getPalette() {
+          var theme = document.documentElement.getAttribute("data-theme");
+          if (theme === "olive-champagne") {
+               return {
+                    oliveLine: [190, 200, 152],
+                    star: [232, 232, 205],
+                    gold: [223, 197, 146],
+               };
+          }
+          return {
+               oliveLine: [184, 196, 140],
+               star: [228, 228, 196],
+               gold: [212, 180, 106],
+          };
+     }
+
+     function rand(min, max) {
+          return min + Math.random() * (max - min);
+     }
+
+     function seed() {
+          // Evenly distribute stars across the FULL top 3/4 sky (0% -> 76% viewport height)
+          var starCount = Math.min(115, Math.max(64, Math.round((width * height) / 9200)));
+          stars = [];
+          for (var i = 0; i < starCount; i++) {
+               var depth = rand(0.35, 1.0);
+               var yPos = rand(0.02, 0.76);
+               // Gentle fade only in the very lowest horizon mist band
+               var horizonFade = yPos > 0.64 ? 1 - (yPos - 0.64) / 0.18 : 1;
+               stars.push({
+                    x: Math.random(),
+                    y: yPos,
+                    r: rand(0.65, 1.65) * (0.75 + depth * 0.35),
+                    base: rand(0.24, 0.74) * Math.max(0.25, horizonFade),
+                    speed: rand(0.35, 1.0),
+                    phase: rand(0, Math.PI * 2),
+                    warm: Math.random() > 0.52,
+                    // Gentle parallax celestial drift
+                    vx: rand(0.0028, 0.0085) * depth,
+                    vy: rand(-0.0014, -0.0004) * depth,
+               });
+          }
+     }
+
+     function spawnShootingStar() {
+          shootingStar = {
+               x: rand(0.12, 0.62),
+               y: rand(0.04, 0.24),
+               vx: rand(0.26, 0.38),
+               vy: rand(0.08, 0.14),
+               life: 0,
+               duration: rand(0.95, 1.45),
+               len: rand(68, 118),
+          };
+     }
+
+     function resize() {
+          width = window.innerWidth;
+          height = window.innerHeight;
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.max(1, Math.floor(width * dpr));
+          canvas.height = Math.max(1, Math.floor(height * dpr));
+          canvas.style.width = width + "px";
+          canvas.style.height = height + "px";
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          seed();
+          if (prefersReduced) {
+               render(0);
+          }
+     }
+
+     function lerp(a, b, t) {
+          return a + (b - a) * t;
+     }
+
+     function render(dt) {
+          var ch = (world && world.getAttribute("data-chapter")) || "cover";
+          if (ch !== lastChapter && !prefersReduced) {
+               triggerNightTransition(ch);
+          }
+
+          var target = chapterMoods[ch] || chapterMoods.cover;
+          var smooth = Math.min(1, dt * 1.8);
+
+          current.horizon = lerp(current.horizon, target.horizon, smooth);
+          current.stars = lerp(current.stars, target.stars, smooth);
+          current.glow = lerp(current.glow, target.glow, smooth);
+
+          // Smooth exponential decay of time-lapse warp burst
+          if (dt > 0 && warp > 0.002) {
+               warp *= Math.exp(-dt * 2.5);
+               if (warp < 0.002) warp = 0;
+          }
+
+          var pal = getPalette();
+          var ol = pal.oliveLine;
+          var st = pal.star;
+          var speedMult = 1 + warp * 28; // dramatic fast-motion sky sweep on scroll!
+
+          ctx.clearRect(0, 0, width, height);
+
+          // 1. Stars drift gently across the full 3/4 sky, then streak on chapter change
+          for (var i = 0; i < stars.length; i++) {
+               var s = stars[i];
+               if (dt > 0) {
+                    s.x += s.vx * warpDir * speedMult * dt;
+                    s.y += s.vy * warpDir * (1 + warp * 12) * dt;
+                    if (s.x > 1.04) s.x = -0.04;
+                    if (s.x < -0.04) s.x = 1.04;
+                    if (s.y < -0.02) {
+                         s.y = 0.75;
+                         s.x = Math.random();
+                    } else if (s.y > 0.76) {
+                         s.y = 0.01;
+                         s.x = Math.random();
+                    }
+               }
+               var twinkle = 0.60 + 0.40 * Math.sin(elapsed * s.speed + s.phase);
+               var alpha = Math.min(1, s.base * twinkle * current.stars * (1 + warp * 0.45));
+               if (alpha < 0.02) continue;
+
+               var sx = s.x * width;
+               var sy = s.y * height;
+               var col = s.warm ? ol : st;
+
+               if (warp > 0.08) {
+                    // Elongated motion trail streaking opposite the night-sweep direction
+                    var trailLen = (14 + 68 * warp) * (s.r * 0.85);
+                    var tx = sx - trailLen * warpDir;
+                    var ty = sy + trailLen * 0.14 * warpDir;
+                    var grad = ctx.createLinearGradient(tx, ty, sx, sy);
+                    grad.addColorStop(0, "rgba(" + col[0] + "," + col[1] + "," + col[2] + ",0)");
+                    grad.addColorStop(1, "rgba(" + col[0] + "," + col[1] + "," + col[2] + "," + alpha.toFixed(3) + ")");
+                    ctx.strokeStyle = grad;
+                    ctx.lineWidth = s.r * (0.9 + warp * 0.3);
+                    ctx.lineCap = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(tx, ty);
+                    ctx.lineTo(sx, sy);
+                    ctx.stroke();
+               } else {
+                    ctx.fillStyle = "rgba(" + col[0] + "," + col[1] + "," + col[2] + "," + alpha.toFixed(3) + ")";
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+                    ctx.fill();
+               }
+          }
+
+          // 2. Occasional graceful shooting star gliding across the upper sky
+          if (dt > 0 && current.stars > 0.45) {
+               nextShootIn -= dt;
+               if (!shootingStar && nextShootIn <= 0) {
+                    spawnShootingStar();
+                    nextShootIn = rand(4.5, 8.0);
+               }
+          }
+          if (shootingStar) {
+               shootingStar.life += dt;
+               var p = shootingStar.life / shootingStar.duration;
+               if (p >= 1) {
+                    shootingStar = null;
+               } else {
+                    var hx = (shootingStar.x + shootingStar.vx * shootingStar.life) * width;
+                    var hy = (shootingStar.y + shootingStar.vy * shootingStar.life) * height;
+                    var mag = Math.hypot(shootingStar.vx, shootingStar.vy) || 1;
+                    var tx = hx - (shootingStar.vx / mag) * shootingStar.len;
+                    var ty = hy - (shootingStar.vy / mag) * shootingStar.len;
+                    var fade = Math.sin(p * Math.PI) * 0.85 * current.stars;
+
+                    var trail = ctx.createLinearGradient(tx, ty, hx, hy);
+                    trail.addColorStop(0, "rgba(" + ol[0] + "," + ol[1] + "," + ol[2] + ",0)");
+                    trail.addColorStop(0.7, "rgba(" + ol[0] + "," + ol[1] + "," + ol[2] + "," + (fade * 0.42).toFixed(3) + ")");
+                    trail.addColorStop(1, "rgba(" + st[0] + "," + st[1] + "," + st[2] + "," + fade.toFixed(3) + ")");
+
+                    ctx.save();
+                    ctx.strokeStyle = trail;
+                    ctx.lineWidth = 1.4;
+                    ctx.lineCap = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(tx, ty);
+                    ctx.lineTo(hx, hy);
+                    ctx.stroke();
+
+                    ctx.fillStyle = "rgba(" + st[0] + "," + st[1] + "," + st[2] + "," + fade.toFixed(3) + ")";
+                    ctx.beginPath();
+                    ctx.arc(hx, hy, 1.8, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+               }
+          }
+     }
+
+     function tick(now) {
+          if (document.hidden) {
+               lastTime = now;
+               rafId = requestAnimationFrame(tick);
+               return;
+          }
+          var dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
+          lastTime = now;
+          elapsed += dt;
+          render(dt);
+          rafId = requestAnimationFrame(tick);
+     }
+
+     resize();
+     var resizeTimer = 0;
+     window.addEventListener("resize", function () {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(resize, 160);
+     });
+
+     if (prefersReduced) {
+          render(0);
+          if (world && window.MutationObserver) {
+               var obs = new MutationObserver(function () {
+                    render(0);
+               });
+               obs.observe(world, { attributes: true, attributeFilter: ["data-chapter"] });
+          }
+     } else {
+          rafId = requestAnimationFrame(tick);
+     }
+}
+
 window.addEventListener("DOMContentLoaded", function () {
      initPaletteSwitcher();
+     initTwilightBackdrop();
      initCoverVerseAnimation();
      initLayoutSystem();
      createPetals();

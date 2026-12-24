@@ -71,7 +71,7 @@
                rel="stylesheet"
           />
 
-          <link rel="stylesheet" href="styles.css?v=4.70" />
+          <link rel="stylesheet" href="styles.css?v=4.88" />
           <script>
                document.documentElement.classList.add("js");
                (function () {
@@ -106,8 +106,15 @@
                     class="ambient-backdrop"
                     aria-hidden="true"
                >
+                    <div class="ambient-twilight-sky"></div>
+                    <canvas
+                         id="ambient-twilight-canvas"
+                         class="ambient-twilight-canvas"
+                    ></canvas>
+                    <div class="ambient-horizon"></div>
                     <div class="ambient-glow"></div>
                     <div class="ambient-vignette"></div>
+                    <div class="ambient-grain"></div>
 
                     <!-- Subtle Evening Nilavilakku / Firefly Bokeh Motes -->
                     <div class="ambient-bokeh">
@@ -460,7 +467,234 @@
                          </g>
                     </svg>
 
-                    <!-- Chapter-Reactive Faint Hairline Watermarks -->
+                    <!-- St. George Orthodox Church, Chengaroor — minimalist front facade in olive & gold hairline style -->
+                    <svg
+                         class="ambient-church"
+                         viewBox="0 0 460 250"
+                         fill="none"
+                         preserveAspectRatio="xMidYMax meet"
+                         aria-hidden="true"
+                    >
+                         <defs>
+                              <radialGradient id="churchGlow" cx="50%" cy="68%" r="44%">
+                                   <stop offset="0%" stop-color="var(--kasavu-gold)" stop-opacity="0.24" />
+                                   <stop offset="52%" stop-color="var(--kasavu-gold)" stop-opacity="0.06" />
+                                   <stop offset="100%" stop-color="var(--kasavu-gold)" stop-opacity="0" />
+                              </radialGradient>
+                              <linearGradient id="churchBody" x1="0" y1="0" x2="0" y2="1">
+                                   <stop offset="0%" stop-color="#1e2a17" />
+                                   <stop offset="100%" stop-color="#0f170b" />
+                              </linearGradient>
+                              <linearGradient id="churchDeep" x1="0" y1="0" x2="0" y2="1">
+                                   <stop offset="0%" stop-color="#162010" />
+                                   <stop offset="100%" stop-color="#0c1209" />
+                              </linearGradient>
+                              <linearGradient id="churchPortico" x1="0" y1="0" x2="0" y2="1">
+                                   <stop offset="0%" stop-color="#22301a" />
+                                   <stop offset="100%" stop-color="#10180c" />
+                              </linearGradient>
+                         </defs>
+
+                         <!-- Soft warm lantern aura behind the church facade -->
+                         <ellipse cx="230" cy="172" rx="164" ry="78" fill="url(#churchGlow)" />
+
+                         <!-- Quiet low hills & courtyard ground line -->
+                         <path
+                              d="M0 230 Q95 212 165 224 Q230 214 295 224 Q365 212 460 230 L460 250 L0 250 Z"
+                              fill="#0e150b"
+                              opacity="0.92"
+                         />
+
+                         <!-- === UPPER CROWN TIER: Baroque scalloped main gable === -->
+                         <path
+                              d="M116 228 L116 126 C116 116 132 104 150 100 C158 76 176 68 190 76 C192 52 208 38 230 38 C252 38 268 52 270 76 C284 68 302 76 310 100 C328 104 344 116 344 126 L344 228 Z"
+                              fill="url(#churchBody)"
+                              stroke="var(--kasavu-gold)"
+                              stroke-opacity="0.34"
+                              stroke-width="1"
+                         />
+                         <!-- Inner scalloped molding outline -->
+                         <path
+                              d="M196 74 C198 55 211 44 230 44 C249 44 262 55 264 74"
+                              stroke="var(--kasavu-gold)"
+                              stroke-opacity="0.22"
+                              stroke-width="0.7"
+                         />
+
+                         <!-- Radiating sunburst flutes flanking upper oculus (left & right) -->
+                         <g stroke="var(--kasavu-gold)" stroke-opacity="0.18" stroke-width="0.65" stroke-linecap="round">
+                              <path d="M196 104 L162 82 M194 108 L156 92 M194 113 L154 104 M196 118 L158 116" />
+                              <path d="M264 104 L298 82 M266 108 L304 92 M266 113 L306 104 M264 118 L302 116" />
+                         </g>
+
+                         <!-- Main apex cross above semi-circular crown -->
+                         <path
+                              d="M230 16 L230 38 M222 23 L238 23"
+                              stroke="var(--kasavu-gold)"
+                              stroke-opacity="0.78"
+                              stroke-width="1.4"
+                              stroke-linecap="round"
+                         />
+
+                         <!-- Circular church emblem / medallion in upper crown -->
+                         <circle
+                              cx="230"
+                              cy="66"
+                              r="12"
+                              fill="var(--kasavu-gold)"
+                              fill-opacity="0.14"
+                              stroke="var(--kasavu-gold)"
+                              stroke-opacity="0.46"
+                              stroke-width="0.9"
+                         />
+                         <circle
+                              cx="230"
+                              cy="66"
+                              r="8"
+                              stroke="var(--kasavu-gold)"
+                              stroke-opacity="0.26"
+                              stroke-width="0.6"
+                         />
+
+                         <!-- Central upper stained-glass oculus -->
+                         <circle
+                              cx="230"
+                              cy="104"
+                              r="7"
+                              fill="var(--kasavu-gold)"
+                              fill-opacity="0.28"
+                              stroke="var(--kasavu-gold)"
+                              stroke-opacity="0.52"
+                              stroke-width="0.85"
+                         />
+
+                         <!-- === TALL FLANKING CORNER PIERS WITH URN FINIALS === -->
+                         <!-- Left tall pier -->
+                         <g>
+                              <rect x="96" y="102" width="22" height="128" fill="url(#churchDeep)" stroke="var(--kasavu-gold)" stroke-opacity="0.34" stroke-width="0.95" />
+                              <path d="M92 102 L122 102 M94 108 L120 108" stroke="var(--kasavu-gold)" stroke-opacity="0.42" stroke-width="0.85" />
+                              <!-- Urn/vase finial -->
+                              <path d="M107 82 C104 86 102 90 103 95 L101 102 L113 102 L111 95 C112 90 110 86 107 82 Z" fill="url(#churchBody)" stroke="var(--kasavu-gold)" stroke-opacity="0.42" stroke-width="0.8" />
+                              <circle cx="107" cy="80" r="1.8" fill="var(--kasavu-gold)" fill-opacity="0.6" />
+                         </g>
+                         <!-- Right tall pier -->
+                         <g>
+                              <rect x="342" y="102" width="22" height="128" fill="url(#churchDeep)" stroke="var(--kasavu-gold)" stroke-opacity="0.34" stroke-width="0.95" />
+                              <path d="M338 102 L368 102 M340 108 L366 108" stroke="var(--kasavu-gold)" stroke-opacity="0.42" stroke-width="0.85" />
+                              <!-- Urn/vase finial -->
+                              <path d="M353 82 C350 86 348 90 349 95 L347 102 L359 102 L357 95 C358 90 356 86 353 82 Z" fill="url(#churchBody)" stroke="var(--kasavu-gold)" stroke-opacity="0.42" stroke-width="0.8" />
+                              <circle cx="353" cy="80" r="1.8" fill="var(--kasavu-gold)" fill-opacity="0.6" />
+                         </g>
+
+                         <!-- === MIDDLE TIER: Sloped side lean-to roofs & upper arched windows === -->
+                         <path
+                              d="M118 144 L174 128 L174 146 L118 146 Z M342 144 L286 128 L286 146 L342 146 Z"
+                              fill="#141d0f"
+                              stroke="var(--kasavu-gold)"
+                              stroke-opacity="0.28"
+                              stroke-width="0.8"
+                         />
+                         <!-- Glowing upper arched windows flanking portico -->
+                         <path
+                              d="M134 172 L134 156 A4 4 0 0 1 142 156 L142 172 Z M153 172 L153 156 A4 4 0 0 1 161 156 L161 172 Z M299 172 L299 156 A4 4 0 0 1 307 156 L307 172 Z M318 172 L318 156 A4 4 0 0 1 326 156 L326 172 Z"
+                              fill="var(--kasavu-gold)"
+                              fill-opacity="0.26"
+                              stroke="var(--kasavu-gold)"
+                              stroke-opacity="0.42"
+                              stroke-width="0.7"
+                         />
+
+                         <!-- === GROUND FLANKING VERANDA PAVILIONS (hipped roofs + segmental arches) === -->
+                         <!-- Left veranda pavilion -->
+                         <g>
+                              <path d="M52 192 L78 174 L144 174 L148 192 Z" fill="#162011" stroke="var(--kasavu-gold)" stroke-opacity="0.32" stroke-width="0.85" />
+                              <path d="M62 192 L62 230 M104 192 L104 230 M142 192 L142 230" stroke="var(--kasavu-gold)" stroke-opacity="0.28" stroke-width="0.9" />
+                              <path d="M62 204 Q83 194 104 204 M104 204 Q123 194 142 204" stroke="var(--kasavu-gold)" stroke-opacity="0.30" stroke-width="0.8" />
+                              <!-- Glowing arched doorway/window inside pavilion -->
+                              <path d="M78 228 L78 210 A4.5 4.5 0 0 1 87 210 L87 228 Z" fill="var(--kasavu-gold)" fill-opacity="0.22" />
+                              <path d="M118 228 L118 210 A4.5 4.5 0 0 1 127 210 L127 228 Z" fill="var(--kasavu-gold)" fill-opacity="0.22" />
+                         </g>
+                         <!-- Right veranda pavilion -->
+                         <g>
+                              <path d="M408 192 L382 174 L316 174 L312 192 Z" fill="#162011" stroke="var(--kasavu-gold)" stroke-opacity="0.32" stroke-width="0.85" />
+                              <path d="M398 192 L398 230 M356 192 L356 230 M318 192 L318 230" stroke="var(--kasavu-gold)" stroke-opacity="0.28" stroke-width="0.9" />
+                              <path d="M356 204 Q377 194 398 204 M318 204 Q337 194 356 204" stroke="var(--kasavu-gold)" stroke-opacity="0.30" stroke-width="0.8" />
+                              <!-- Glowing arched doorway/window inside pavilion -->
+                              <path d="M373 228 L373 210 A4.5 4.5 0 0 1 382 210 L382 228 Z" fill="var(--kasavu-gold)" fill-opacity="0.22" />
+                              <path d="M333 228 L333 210 A4.5 4.5 0 0 1 342 210 L342 228 Z" fill="var(--kasavu-gold)" fill-opacity="0.22" />
+                         </g>
+
+                         <!-- === FORWARD PROJECTING ENTRANCE PORTICO (signature monumental arch!) === -->
+                         <path
+                              d="M170 230 L170 144 L230 116 L290 144 L290 230 Z"
+                              fill="url(#churchPortico)"
+                              stroke="var(--kasavu-gold)"
+                              stroke-opacity="0.46"
+                              stroke-width="1.05"
+                         />
+                         <!-- Portico gable smaller cross -->
+                         <path
+                              d="M230 100 L230 116 M224 106 L236 106"
+                              stroke="var(--kasavu-gold)"
+                              stroke-opacity="0.68"
+                              stroke-width="1.15"
+                              stroke-linecap="round"
+                         />
+                         <!-- Shorter flanking portico piers with urn finials -->
+                         <path d="M170 132 L170 144 M165 144 L175 144" stroke="var(--kasavu-gold)" stroke-opacity="0.46" stroke-width="0.9" />
+                         <circle cx="170" cy="130" r="2.2" fill="var(--kasavu-gold)" fill-opacity="0.52" />
+                         <path d="M290 132 L290 144 M285 144 L295 144" stroke="var(--kasavu-gold)" stroke-opacity="0.46" stroke-width="0.9" />
+                         <circle cx="290" cy="130" r="2.2" fill="var(--kasavu-gold)" fill-opacity="0.52" />
+
+                         <!-- Small circular blue/gold oculus in portico pediment -->
+                         <circle
+                              cx="230"
+                              cy="142"
+                              r="6.2"
+                              fill="var(--kasavu-gold)"
+                              fill-opacity="0.28"
+                              stroke="var(--kasavu-gold)"
+                              stroke-opacity="0.52"
+                              stroke-width="0.8"
+                         />
+
+                         <!-- Monumental wide semi-circular entrance arch -->
+                         <path
+                              d="M190 230 L190 194 A40 40 0 0 1 270 194 L270 230 Z"
+                              fill="#0d140a"
+                              stroke="var(--kasavu-gold)"
+                              stroke-opacity="0.58"
+                              stroke-width="1.15"
+                         />
+                         <!-- Stepped inner arch molding -->
+                         <path
+                              d="M196 230 L196 195 A34 34 0 0 1 264 195 L264 230"
+                              stroke="var(--kasavu-gold)"
+                              stroke-opacity="0.24"
+                              stroke-width="0.7"
+                         />
+
+                         <!-- Warm recessed narthex arches glowing softly inside the portico -->
+                         <path
+                              d="M206 226 L206 208 A5 5 0 0 1 216 208 L216 226 Z M223 226 L223 200 A7 7 0 0 1 237 200 L237 226 Z M244 226 L244 208 A5 5 0 0 1 254 208 L254 226 Z"
+                              fill="var(--kasavu-gold)"
+                              fill-opacity="0.30"
+                              stroke="var(--kasavu-gold)"
+                              stroke-opacity="0.38"
+                              stroke-width="0.65"
+                         />
+
+                         <!-- Three delicate front courtyard steps -->
+                         <path
+                              d="M180 230 L280 230 M176 234 L284 234 M172 238 L288 238"
+                              stroke="var(--kasavu-gold)"
+                              stroke-opacity="0.34"
+                              stroke-width="0.8"
+                              stroke-linecap="round"
+                         />
+                    </svg>
+
+                    <!-- Chapter-Reactive Faint Hairline Watermarks & Constellations -->
                     <svg
                          class="ambient-motif is-cover-halo"
                          viewBox="0 0 360 360"
@@ -486,6 +720,17 @@
                               stroke="var(--kasavu-gold)"
                               stroke-width="1"
                               stroke-linecap="round"
+                         />
+                         <circle cx="180" cy="24" r="2.2" fill="var(--kasavu-gold)" />
+                         <circle cx="336" cy="180" r="1.8" fill="var(--ink-primary)" />
+                         <circle cx="68" cy="72" r="2" fill="var(--kasavu-gold)" />
+                         <circle cx="292" cy="288" r="2" fill="var(--kasavu-gold)" />
+                         <path
+                              d="M68 72 L180 24 L292 288"
+                              stroke="var(--kasavu-gold)"
+                              stroke-width="0.55"
+                              stroke-opacity="0.45"
+                              stroke-dasharray="2 8"
                          />
                     </svg>
 
@@ -1074,6 +1319,19 @@
                                         role="tablist"
                                         aria-label="Story cards"
                                    ></div>
+
+                                   <!-- Skip Album Button -->
+                                   <button
+                                        id="story-skip-btn"
+                                        type="button"
+                                        class="bumble-skip-btn"
+                                        aria-label="Skip story album"
+                                   >
+                                        <span>Skip</span>
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                             <path d="M9 6l6 6-6 6" />
+                                        </svg>
+                                   </button>
 
                                    <!-- Card 0: Plain Heading Intro Card -->
                                    <div
@@ -1913,7 +2171,7 @@
           </div>
 
           <script src="story-frames.js?v=4.66" defer></script>
-          <script src="app.js?v=4.66" defer></script>
+          <script src="app.js?v=4.83" defer></script>
      </body>
 </html>
 
