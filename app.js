@@ -3501,13 +3501,20 @@ function initTwilightBackdrop() {
      var shootingStar = null;
      var nextShootIn = 3.2;
 
-     // Time-lapse "next night" warp state when switching chapters
-     var warp = 0; // 0 = calm night, spikes to 1.0 on chapter change and decays smoothly
-     var skyAngle = 0;
+     // Time-lapse transition state: stars rotate together along a subtle horizontal celestial arc
      var lastChapter = (world && world.getAttribute("data-chapter")) || "cover";
-
      var chapterOrder = { cover: 0, invitation: 1, schedule: 2, story: 3, rsvp: 4, farewell: 5 };
-     var warpDir = 1; // +1 forward night sweep, -1 rewind
+     var arcCenterX = 0;
+     var arcCenterY = 0;
+     var arcSpanRad = 0.28; // visible angular half-width covered by the sky
+     var skyAngle = 0;
+     var skyAngleFrom = 0;
+     var skyAngleTo = 0;
+     var skyPrevAngle = 0;
+     var skyMoveElapsed = 1;
+     var skyMoveDuration = 1.25;
+     var tailEnergy = 0;
+     var skySweepDir = 1;
 
      var chapterMoods = {
           cover: { horizon: 0.78, stars: 1.0, glow: 0.9 },
@@ -3520,13 +3527,37 @@ function initTwilightBackdrop() {
 
      var current = { horizon: 0.78, stars: 1.0, glow: 0.9 };
 
-     function triggerNightTransition(newChapter) {
+     function easeOutCubic(t) {
+          return 1 - Math.pow(1 - t, 3);
+     }
+
+     function wrapAngle(a, halfSpan) {
+          var span = halfSpan * 2;
+          return ((((a + halfSpan) % span) + span) % span) - halfSpan;
+     }
+
+     function triggerNightTransition(newChapter, instant) {
           if (newChapter === lastChapter) return;
           var oldIdx = chapterOrder[lastChapter] || 0;
           var newIdx = chapterOrder[newChapter] || 0;
-          warpDir = newIdx >= oldIdx ? 1 : -1;
+          var dir = newIdx >= oldIdx ? 1 : -1;
+          var step = arcSpanRad * 0.42 * dir; // gentle ~21% screen-width horizontal sweep
+          skySweepDir = dir;
           lastChapter = newChapter;
-          warp = 1.0;
+
+          if (instant) {
+               skyAngle += step;
+               skyPrevAngle = skyAngle;
+               skyAngleFrom = skyAngle;
+               skyAngleTo = skyAngle;
+               skyMoveElapsed = skyMoveDuration;
+               tailEnergy = 0;
+          } else {
+               skyAngleFrom = skyAngle;
+               skyAngleTo = skyAngle + step;
+               skyMoveElapsed = 0;
+               tailEnergy = 1;
+          }
           spawnShootingStar();
      }
 
@@ -3551,25 +3582,53 @@ function initTwilightBackdrop() {
      }
 
      function seed() {
-          // Evenly distribute stars across the FULL top 3/4 sky (0% -> 76% viewport height)
-          var starCount = Math.min(115, Math.max(64, Math.round((width * height) / 9200)));
+          // Distant pivot far below the bottom edge so the horizontal arc is ultra-gentle
+          var domeRadius = Math.max(height * 3.0, width * 3.2);
+          arcCenterX = width * 0.5;
+          arcCenterY = height * 0.35 + domeRadius;
+          // Angular span wide enough to cover the full viewport width plus a small margin
+          arcSpanRad = Math.atan2(width * 0.58, domeRadius - height * 0.35);
+
+          var starCount = Math.min(230, Math.max(120, Math.round((width * height) / 4800)));
           stars = [];
           for (var i = 0; i < starCount; i++) {
-               var depth = rand(0.35, 1.0);
-               var yPos = rand(0.02, 0.76);
-               // Gentle fade only in the very lowest horizon mist band
-               var horizonFade = yPos > 0.64 ? 1 - (yPos - 0.64) / 0.18 : 1;
+               var tierRoll = Math.random();
+               var tier = tierRoll < 0.62 ? 0 : tierRoll < 0.92 ? 1 : 2;
+               var depth =
+                    tier === 0
+                         ? rand(0.35, 0.58)
+                         : tier === 1
+                           ? rand(0.60, 0.85)
+                           : rand(0.86, 1.05);
+               var yNorm = rand(0.02, 0.74);
+               var r = arcCenterY - yNorm * height;
+               var baseAngle = rand(-arcSpanRad, arcSpanRad);
+               var hueRoll = Math.random();
                stars.push({
-                    x: Math.random(),
-                    y: yPos,
-                    r: rand(0.65, 1.65) * (0.75 + depth * 0.35),
-                    base: rand(0.24, 0.74) * Math.max(0.25, horizonFade),
-                    speed: rand(0.35, 1.0),
+                    rArc: r,
+                    baseAngle: baseAngle,
+                    tier: tier,
+                    depth: depth,
+                    r:
+                         tier === 0
+                              ? rand(0.45, 0.9)
+                              : tier === 1
+                                ? rand(0.95, 1.55)
+                                : rand(1.5, 2.05),
+                    base:
+                         tier === 0
+                              ? rand(0.24, 0.54)
+                              : tier === 1
+                                ? rand(0.48, 0.82)
+                                : rand(0.76, 0.96),
+                    speed:
+                         tier === 0
+                              ? rand(0.45, 1.15)
+                              : tier === 1
+                                ? rand(0.75, 1.55)
+                                : rand(1.0, 1.9),
                     phase: rand(0, Math.PI * 2),
-                    warm: Math.random() > 0.52,
-                    // Gentle parallax celestial drift
-                    vx: rand(0.0028, 0.0085) * depth,
-                    vy: rand(-0.0014, -0.0004) * depth,
+                    hue: hueRoll < 0.45 ? "star" : hueRoll < 0.8 ? "gold" : "olive",
                });
           }
      }
@@ -3618,63 +3677,117 @@ function initTwilightBackdrop() {
           current.stars = lerp(current.stars, target.stars, smooth);
           current.glow = lerp(current.glow, target.glow, smooth);
 
-          // Smooth exponential decay of time-lapse warp burst
-          if (dt > 0 && warp > 0.002) {
-               warp *= Math.exp(-dt * 2.5);
-               if (warp < 0.002) warp = 0;
+          // Advance shared horizontal celestial arc angle on chapter change
+          var angularSpeed = 0;
+          if (dt > 0) {
+               skyPrevAngle = skyAngle;
+               if (skyMoveElapsed < skyMoveDuration) {
+                    skyMoveElapsed = Math.min(skyMoveDuration, skyMoveElapsed + dt);
+                    var moveT = skyMoveElapsed / skyMoveDuration;
+                    skyAngle = lerp(skyAngleFrom, skyAngleTo, easeOutCubic(moveT));
+                    tailEnergy = Math.max(tailEnergy, 1 - moveT * 0.45);
+               } else if (tailEnergy > 0.005) {
+                    // Let the tail linger and gently fade out after the sweep settles
+                    tailEnergy *= Math.exp(-dt * 1.45);
+                    if (tailEnergy < 0.005) tailEnergy = 0;
+               }
+               angularSpeed = skyAngle - skyPrevAngle;
           }
 
           var pal = getPalette();
           var ol = pal.oliveLine;
           var st = pal.star;
-          var speedMult = 1 + warp * 28; // dramatic fast-motion sky sweep on scroll!
+          var gd = pal.gold;
+          var isArcMoving = Math.abs(angularSpeed) > 0.00008;
+          var showTail = isArcMoving || tailEnergy > 0.01;
 
           ctx.clearRect(0, 0, width, height);
 
-          // 1. Stars drift gently across the full 3/4 sky, then streak on chapter change
+          // 1. Layered starry night sky gliding along a gentle horizontal celestial arc
           for (var i = 0; i < stars.length; i++) {
                var s = stars[i];
-               if (dt > 0) {
-                    s.x += s.vx * warpDir * speedMult * dt;
-                    s.y += s.vy * warpDir * (1 + warp * 12) * dt;
-                    if (s.x > 1.04) s.x = -0.04;
-                    if (s.x < -0.04) s.x = 1.04;
-                    if (s.y < -0.02) {
-                         s.y = 0.75;
-                         s.x = Math.random();
-                    } else if (s.y > 0.76) {
-                         s.y = 0.01;
-                         s.x = Math.random();
-                    }
-               }
-               var twinkle = 0.60 + 0.40 * Math.sin(elapsed * s.speed + s.phase);
-               var alpha = Math.min(1, s.base * twinkle * current.stars * (1 + warp * 0.45));
+               var parallax = 0.55 + s.depth * 0.45;
+               var angle = wrapAngle(s.baseAngle + skyAngle * parallax, arcSpanRad);
+               var sx = arcCenterX + s.rArc * Math.sin(angle);
+               var sy = arcCenterY - s.rArc * Math.cos(angle);
+               if (sx < -28 || sx > width + 28 || sy < -28 || sy > height * 0.80) continue;
+
+               var yNorm = sy / Math.max(1, height);
+               var horizonFade = yNorm > 0.62 ? 1 - (yNorm - 0.62) / 0.18 : 1;
+               var wave = 0.5 + 0.5 * Math.sin(elapsed * s.speed + s.phase);
+               var twinkle = s.tier === 2 ? 0.58 + 0.42 * wave : 0.46 + 0.54 * wave;
+               var alpha = Math.min(
+                    1,
+                    s.base *
+                         Math.max(0.20, horizonFade) *
+                         twinkle *
+                         current.stars *
+                         (isArcMoving ? 1.12 : 1),
+               );
                if (alpha < 0.02) continue;
 
-               var sx = s.x * width;
-               var sy = s.y * height;
-               var col = s.warm ? ol : st;
+               var col = s.hue === "gold" ? gd : s.hue === "olive" ? ol : st;
 
-               if (warp > 0.08) {
-                    // Elongated motion trail streaking opposite the night-sweep direction
-                    var trailLen = (14 + 68 * warp) * (s.r * 0.85);
-                    var tx = sx - trailLen * warpDir;
-                    var ty = sy + trailLen * 0.14 * warpDir;
+               if (showTail) {
+                    // Graceful lingering tail following the exact tangent of the horizontal arc
+                    var stepArc = angularSpeed * parallax * s.rArc;
+                    var speedLen = Math.min(34, Math.abs(stepArc) * 5.2);
+                    var lingerLen = 22 * parallax * tailEnergy;
+                    var trailLen = Math.max(speedLen, lingerLen) * (0.75 + s.tier * 0.18);
+                    var dirSign = isArcMoving ? (stepArc >= 0 ? 1 : -1) : skySweepDir;
+                    var tailFade = isArcMoving ? Math.max(tailEnergy, 0.85) : tailEnergy;
+                    var tx = sx - Math.cos(angle) * trailLen * dirSign;
+                    var ty = sy - Math.sin(angle) * trailLen * dirSign;
                     var grad = ctx.createLinearGradient(tx, ty, sx, sy);
                     grad.addColorStop(0, "rgba(" + col[0] + "," + col[1] + "," + col[2] + ",0)");
-                    grad.addColorStop(1, "rgba(" + col[0] + "," + col[1] + "," + col[2] + "," + alpha.toFixed(3) + ")");
+                    grad.addColorStop(0.55, "rgba(" + col[0] + "," + col[1] + "," + col[2] + "," + (alpha * 0.30 * tailFade).toFixed(3) + ")");
+                    grad.addColorStop(1, "rgba(" + col[0] + "," + col[1] + "," + col[2] + "," + (alpha * 0.84 * tailFade).toFixed(3) + ")");
                     ctx.strokeStyle = grad;
-                    ctx.lineWidth = s.r * (0.9 + warp * 0.3);
+                    ctx.lineWidth = Math.max(0.8, s.r * 0.88);
                     ctx.lineCap = "round";
                     ctx.beginPath();
                     ctx.moveTo(tx, ty);
                     ctx.lineTo(sx, sy);
                     ctx.stroke();
+               }
+
+               // Soft luminous halo on mid & hero stars
+               if (s.tier >= 1) {
+                    var haloR = s.r * (s.tier === 2 ? 5.2 : 3.2);
+                    var halo = ctx.createRadialGradient(sx, sy, 0, sx, sy, haloR);
+                    var haloAlpha = alpha * (s.tier === 2 ? 0.34 : 0.18);
+                    halo.addColorStop(0, "rgba(" + col[0] + "," + col[1] + "," + col[2] + "," + haloAlpha.toFixed(3) + ")");
+                    halo.addColorStop(0.45, "rgba(" + col[0] + "," + col[1] + "," + col[2] + "," + (haloAlpha * 0.32).toFixed(3) + ")");
+                    halo.addColorStop(1, "rgba(" + col[0] + "," + col[1] + "," + col[2] + ",0)");
+                    ctx.fillStyle = halo;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, haloR, 0, Math.PI * 2);
+                    ctx.fill();
+               }
+
+               // Crisp star core (ivory center on hero stars)
+               if (s.tier === 2) {
+                    ctx.fillStyle = "rgba(255,252,240," + Math.min(1, alpha * 1.05).toFixed(3) + ")";
                } else {
                     ctx.fillStyle = "rgba(" + col[0] + "," + col[1] + "," + col[2] + "," + alpha.toFixed(3) + ")";
+               }
+               ctx.beginPath();
+               ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+               ctx.fill();
+
+               // Delicate breathing 4-point glint on bright hero stars
+               if (s.tier === 2 && wave > 0.35) {
+                    var glint = (wave - 0.35) / 0.65;
+                    var arm = s.r * (2.6 + glint * 2.4);
+                    ctx.strokeStyle = "rgba(" + st[0] + "," + st[1] + "," + st[2] + "," + (alpha * 0.42 * glint).toFixed(3) + ")";
+                    ctx.lineWidth = 0.7;
+                    ctx.lineCap = "round";
                     ctx.beginPath();
-                    ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
-                    ctx.fill();
+                    ctx.moveTo(sx - arm, sy);
+                    ctx.lineTo(sx + arm, sy);
+                    ctx.moveTo(sx, sy - arm);
+                    ctx.lineTo(sx, sy + arm);
+                    ctx.stroke();
                }
           }
 
@@ -3746,6 +3859,10 @@ function initTwilightBackdrop() {
           render(0);
           if (world && window.MutationObserver) {
                var obs = new MutationObserver(function () {
+                    var ch = world.getAttribute("data-chapter") || "cover";
+                    if (ch !== lastChapter) {
+                         triggerNightTransition(ch, true);
+                    }
                     render(0);
                });
                obs.observe(world, { attributes: true, attributeFilter: ["data-chapter"] });
