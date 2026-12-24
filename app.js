@@ -625,7 +625,7 @@ function renderStoryPhotobook(animateText) {
           );
           b.setAttribute(
                "aria-label",
-               f.type === "intro" ? f.title : f.chip,
+               f.type === "intro" ? f.title : f.chip || f.title || "Photo " + i,
           );
           b.className =
                "bumble-bar" +
@@ -692,12 +692,25 @@ function renderStoryPhotobook(animateText) {
                mediaEl.innerHTML = cur.svg || "";
           }
      }
-     if (chipEl) chipEl.textContent = cur.chip;
-     if (titleEl) titleEl.textContent = cur.title;
+     var topMetaEl = chipEl ? chipEl.closest(".bumble-top-meta") : null;
+     var hasChip = Boolean(cur.chip);
+     var hasTitle = Boolean(cur.title);
+     if (chipEl) {
+          chipEl.textContent = cur.chip || "";
+          chipEl.style.display = hasChip ? "" : "none";
+     }
+     if (titleEl) {
+          titleEl.textContent = cur.title || "";
+          titleEl.style.display = hasTitle ? "" : "none";
+     }
+     if (topMetaEl) {
+          topMetaEl.style.display = hasChip || hasTitle ? "" : "none";
+     }
 
      if (cloudsEl) {
           cloudsEl.innerHTML = "";
           var msgs = Array.isArray(cur.messages) ? cur.messages : [];
+          cloudsEl.style.display = msgs.length ? "" : "none";
           msgs.forEach(function (m) {
                var isManna = m.who === "manna";
                var bubble = document.createElement("div");
@@ -718,10 +731,12 @@ function renderStoryPhotobook(animateText) {
           });
 
           cloudsEl.classList.remove("is-popped");
-          if (animateText !== false) {
-               void cloudsEl.offsetWidth;
+          if (msgs.length) {
+               if (animateText !== false) {
+                    void cloudsEl.offsetWidth;
+               }
+               cloudsEl.classList.add("is-popped");
           }
-          cloudsEl.classList.add("is-popped");
      }
 
 }
